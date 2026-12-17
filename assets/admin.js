@@ -69,7 +69,7 @@
   function appsView() {
     var KT = { app: 'تطبيق', program: 'برنامج', service: 'خدمة' };
     $('view').innerHTML = '<div class="head"><h2 style="font-size:22px">البطاقات (' + state.apps.length + ')</h2><button class="btn main" id="add">+ بطاقة جديدة</button></div><div class="list" id="ls" style="margin-top:16px">' +
-      (state.apps.map(function (a, i) { return '<div class="item"><span class="dot" style="background:' + esc(a.accent) + '"></span><div class="t"><b>' + esc(a.name) + '</b><small>' + (KT[a.kind] || '') + ' · ' + (a.status === 'soon' ? 'قريباً' : 'متاح') + ' · ترتيب ' + a.sort_order + '</small></div><span class="pill' + (a.published ? ' on' : '') + '">' + (a.published ? 'منشور' : 'مسودة') + '</span><button class="btn sm" data-e="' + i + '">تعديل</button></div>'; }).join('') || '<p class="msg">لسه مفيش بطاقات. اضغط «بطاقة جديدة».</p>') + '</div>';
+      (state.apps.map(function (a, i) { return '<div class="item"><span class="dot" style="background:' + esc(a.accent) + '"></span><div class="t"><b>' + esc(a.name) + '</b><small>' + (KT[a.kind] || '') + ' · ' + (a.status === 'soon' ? 'قريباً' : a.status === 'request' ? 'حسب الطلب' : 'متاح الآن') + ' · ترتيب ' + a.sort_order + '</small></div><span class="pill' + (a.published ? ' on' : '') + '">' + (a.published ? 'منشور' : 'مسودة') + '</span><button class="btn sm" data-e="' + i + '">تعديل</button></div>'; }).join('') || '<p class="msg">لسه مفيش بطاقات. اضغط «بطاقة جديدة».</p>') + '</div>';
     $('add').onclick = function () { editor(null); };
     root.querySelectorAll('[data-e]').forEach(function (b) { b.onclick = function () { editor(state.apps[+b.dataset.e]); }; });
   }
@@ -80,7 +80,7 @@
     d.innerHTML = '<form class="form" id="af"><h2 class="full" style="font-size:22px">' + (isNew ? 'بطاقة جديدة' : 'تعديل البطاقة') + '</h2>' +
       '<label class="full">الاسم<input id="a_name" required value="' + esc(a.name) + '"></label>' +
       '<label>النوع<select id="a_kind"><option value="app">تطبيق</option><option value="program">برنامج</option><option value="service">خدمة</option></select></label>' +
-      '<label>الحالة<select id="a_status"><option value="available">متاح</option><option value="soon">قريباً</option></select></label>' +
+      '<label>الحالة<select id="a_status"><option value="available">متاح الآن</option><option value="request">حسب الطلب</option><option value="soon">قريباً</option></select></label>' +
       '<label class="full">وصف قصير (يظهر على البطاقة)<input id="a_summary" value="' + esc(a.summary) + '"></label>' +
       '<label class="full">الوصف الكامل<textarea id="a_desc">' + esc(a.description) + '</textarea></label>' +
       '<label class="full">رابط الفتح (اختياري)<input id="a_url" dir="ltr" placeholder="https://" value="' + esc(a.url) + '"></label>' +

@@ -1,6 +1,331 @@
-{"settings":{"company_name":"Nodeva","tagline":"نبني برمجيات وتطبيقات بتشتغل","about":"Nodeva شركة برمجة بتصمّم وتطوّر تطبيقات وبرامج وأنظمة، وبتقدّم خدمات التسويق الإلكتروني.","whatsapp":"201033316070","email":"","phone":"01033316070","address":"","commercial_register":"","tax_id":"","socials":{}},
-"apps":[
-{"id":"d1","name":"Nodeva ERP","kind":"program","status":"available","summary":"نظام إدارة موارد وتشغيل للشركات والمصانع.","description":"حسابات ومخازن وموارد بشرية وتصنيع وفاتورة إلكترونية في نظام واحد، يشتغل على السحابة أو على سيرفر داخل شركتك.","url":"https://black-system-e6716c12.vercel.app","cover_url":"","accent":"#3fd8e8","tags":["ERP","SCADA","سحابة"]},
-{"id":"d2","name":"Nodeva Cashier","kind":"app","status":"soon","summary":"برنامج كاشير للمحلات والمطاعم.","description":"بيع سريع، مخزون، ورقابة على الورديات. قيد التطوير.","url":"","cover_url":"","accent":"#7c8cff","tags":["كاشير","نقاط بيع"]},
-{"id":"d3","name":"التسويق الإلكتروني","kind":"service","status":"available","summary":"حملات إعلانية ومحتوى وإدارة صفحات.","description":"إعلانات ممولة، إدارة سوشيال ميديا، محتوى ومتابعة نتائج.","url":"","cover_url":"","accent":"#ffb454","tags":["إعلانات","سوشيال ميديا"]}
-]}
+{
+ "settings": {
+  "company_name": "Nodeva",
+  "tagline": "برمجة وتسويق إلكتروني",
+  "about": "Nodeva شركة برمجة وتسويق إلكتروني: بنصمّم وننفّذ برامج وتطبيقات لإدارة الشغل، وبنساعدك توصّل لعملائك بحملات ومحتوى.",
+  "whatsapp": "201033316070",
+  "email": "",
+  "phone": "01033316070",
+  "address": "",
+  "commercial_register": "",
+  "tax_id": "",
+  "socials": {}
+ },
+ "apps": [
+  {
+   "id": "d1",
+   "name": "Nodeva ERP",
+   "industry": "إدارة الشركات والمصانع",
+   "kind": "program",
+   "status": "available",
+   "summary": "حسابات ومخازن وموارد بشرية وتصنيع وفاتورة إلكترونية في نظام واحد.",
+   "description": "حسابات ومخازن وموارد بشرية وتصنيع وفاتورة إلكترونية في نظام واحد.",
+   "url": "https://nodeva93.vercel.app",
+   "cover_url": "",
+   "accent": "#2f8f5b",
+   "tags": [
+    "إدارة الشركات والمصانع"
+   ]
+  },
+  {
+   "id": "d2",
+   "name": "Nodeva Cashier",
+   "industry": "الكاشير ونقاط البيع",
+   "kind": "app",
+   "status": "soon",
+   "summary": "بيع سريع وفواتير ومخزون ورقابة على الورديات.",
+   "description": "بيع سريع وفواتير ومخزون ورقابة على الورديات.",
+   "url": "",
+   "cover_url": "",
+   "accent": "#3b5bff",
+   "tags": [
+    "الكاشير ونقاط البيع"
+   ]
+  },
+  {
+   "id": "d3",
+   "name": "Nodeva Pharmacy",
+   "industry": "الصيدليات",
+   "kind": "program",
+   "status": "request",
+   "summary": "أصناف وتواريخ صلاحية وروشتات وحدّ أدنى للمخزون.",
+   "description": "أصناف وتواريخ صلاحية وروشتات وحدّ أدنى للمخزون.",
+   "url": "",
+   "cover_url": "",
+   "accent": "#14a37f",
+   "tags": [
+    "الصيدليات"
+   ]
+  },
+  {
+   "id": "d4",
+   "name": "Nodeva Estate",
+   "industry": "العقارات",
+   "kind": "program",
+   "status": "request",
+   "summary": "وحدات وعقود وتحصيل أقساط وتقارير ملّاك.",
+   "description": "وحدات وعقود وتحصيل أقساط وتقارير ملّاك.",
+   "url": "",
+   "cover_url": "",
+   "accent": "#7a2cf0",
+   "tags": [
+    "العقارات"
+   ]
+  },
+  {
+   "id": "d5",
+   "name": "Nodeva Contractors",
+   "industry": "المقاولات",
+   "kind": "program",
+   "status": "request",
+   "summary": "مشاريع ومستخلصات ومقاولين باطن وتكاليف فعلية.",
+   "description": "مشاريع ومستخلصات ومقاولين باطن وتكاليف فعلية.",
+   "url": "",
+   "cover_url": "",
+   "accent": "#ff7a4d",
+   "tags": [
+    "المقاولات"
+   ]
+  },
+  {
+   "id": "d6",
+   "name": "Nodeva Restaurants",
+   "industry": "المطاعم والكافيهات",
+   "kind": "program",
+   "status": "request",
+   "summary": "طلبات وأصناف ووصفات وتكلفة وجبات وفروع.",
+   "description": "طلبات وأصناف ووصفات وتكلفة وجبات وفروع.",
+   "url": "",
+   "cover_url": "",
+   "accent": "#ff2d87",
+   "tags": [
+    "المطاعم والكافيهات"
+   ]
+  },
+  {
+   "id": "d7",
+   "name": "Nodeva Clinic",
+   "industry": "العيادات والمراكز الطبية",
+   "kind": "program",
+   "status": "request",
+   "summary": "مواعيد وملفات مرضى وفواتير وخدمات.",
+   "description": "مواعيد وملفات مرضى وفواتير وخدمات.",
+   "url": "",
+   "cover_url": "",
+   "accent": "#0aa5c0",
+   "tags": [
+    "العيادات والمراكز الطبية"
+   ]
+  },
+  {
+   "id": "d8",
+   "name": "Nodeva School",
+   "industry": "المدارس والمعاهد",
+   "kind": "program",
+   "status": "request",
+   "summary": "طلاب ورسوم وحضور ودرجات وأولياء أمور.",
+   "description": "طلاب ورسوم وحضور ودرجات وأولياء أمور.",
+   "url": "",
+   "cover_url": "",
+   "accent": "#3b5bff",
+   "tags": [
+    "المدارس والمعاهد"
+   ]
+  },
+  {
+   "id": "d9",
+   "name": "Nodeva Hotel",
+   "industry": "الفنادق والشاليهات",
+   "kind": "program",
+   "status": "request",
+   "summary": "غرف وحجوزات وإشغال وخدمات.",
+   "description": "غرف وحجوزات وإشغال وخدمات.",
+   "url": "",
+   "cover_url": "",
+   "accent": "#7a2cf0",
+   "tags": [
+    "الفنادق والشاليهات"
+   ]
+  },
+  {
+   "id": "d10",
+   "name": "Nodeva Factory",
+   "industry": "المصانع والإنتاج",
+   "kind": "program",
+   "status": "request",
+   "summary": "أوامر تشغيل وخامات وتكلفة إنتاج وجودة.",
+   "description": "أوامر تشغيل وخامات وتكلفة إنتاج وجودة.",
+   "url": "",
+   "cover_url": "",
+   "accent": "#2f8f5b",
+   "tags": [
+    "المصانع والإنتاج"
+   ]
+  },
+  {
+   "id": "d11",
+   "name": "Nodeva Warehouse",
+   "industry": "المخازن والمستودعات",
+   "kind": "program",
+   "status": "request",
+   "summary": "أرصدة وجرد وأرفف وحركات بين المخازن.",
+   "description": "أرصدة وجرد وأرفف وحركات بين المخازن.",
+   "url": "",
+   "cover_url": "",
+   "accent": "#ff7a4d",
+   "tags": [
+    "المخازن والمستودعات"
+   ]
+  },
+  {
+   "id": "d12",
+   "name": "Nodeva HR",
+   "industry": "الموارد البشرية",
+   "kind": "program",
+   "status": "request",
+   "summary": "موظفين وحضور وبصمة ومرتبات وإجازات.",
+   "description": "موظفين وحضور وبصمة ومرتبات وإجازات.",
+   "url": "",
+   "cover_url": "",
+   "accent": "#14a37f",
+   "tags": [
+    "الموارد البشرية"
+   ]
+  },
+  {
+   "id": "d13",
+   "name": "Nodeva Accounts",
+   "industry": "الحسابات والمحاسبة",
+   "kind": "program",
+   "status": "request",
+   "summary": "دليل حسابات وقيود وميزان مراجعة وتقارير مالية.",
+   "description": "دليل حسابات وقيود وميزان مراجعة وتقارير مالية.",
+   "url": "",
+   "cover_url": "",
+   "accent": "#3b5bff",
+   "tags": [
+    "الحسابات والمحاسبة"
+   ]
+  },
+  {
+   "id": "d14",
+   "name": "Nodeva Fleet",
+   "industry": "النقل والأساطيل",
+   "kind": "program",
+   "status": "request",
+   "summary": "مركبات وسائقين ورحلات ووقود وصيانة.",
+   "description": "مركبات وسائقين ورحلات ووقود وصيانة.",
+   "url": "",
+   "cover_url": "",
+   "accent": "#0aa5c0",
+   "tags": [
+    "النقل والأساطيل"
+   ]
+  },
+  {
+   "id": "d15",
+   "name": "Nodeva Gym",
+   "industry": "الجيم والنوادي",
+   "kind": "program",
+   "status": "request",
+   "summary": "اشتراكات وحضور ومدربين وتجديدات.",
+   "description": "اشتراكات وحضور ومدربين وتجديدات.",
+   "url": "",
+   "cover_url": "",
+   "accent": "#ff2d87",
+   "tags": [
+    "الجيم والنوادي"
+   ]
+  },
+  {
+   "id": "d16",
+   "name": "Nodeva Salon",
+   "industry": "الصالونات ومراكز التجميل",
+   "kind": "program",
+   "status": "request",
+   "summary": "حجوزات وخدمات وعمولات عاملين ومنتجات.",
+   "description": "حجوزات وخدمات وعمولات عاملين ومنتجات.",
+   "url": "",
+   "cover_url": "",
+   "accent": "#7a2cf0",
+   "tags": [
+    "الصالونات ومراكز التجميل"
+   ]
+  },
+  {
+   "id": "d17",
+   "name": "Nodeva Retail",
+   "industry": "السوبر ماركت والتجزئة",
+   "kind": "program",
+   "status": "request",
+   "summary": "أصناف وباركود وعروض وموردين وفروع.",
+   "description": "أصناف وباركود وعروض وموردين وفروع.",
+   "url": "",
+   "cover_url": "",
+   "accent": "#ff7a4d",
+   "tags": [
+    "السوبر ماركت والتجزئة"
+   ]
+  },
+  {
+   "id": "d18",
+   "name": "Nodeva Garage",
+   "industry": "ورش وخدمات السيارات",
+   "kind": "program",
+   "status": "request",
+   "summary": "أوامر شغل وقطع غيار وعملاء ومتابعة سيارات.",
+   "description": "أوامر شغل وقطع غيار وعملاء ومتابعة سيارات.",
+   "url": "",
+   "cover_url": "",
+   "accent": "#3b5bff",
+   "tags": [
+    "ورش وخدمات السيارات"
+   ]
+  },
+  {
+   "id": "d19",
+   "name": "Nodeva Distribution",
+   "industry": "الجملة والتوزيع",
+   "kind": "program",
+   "status": "request",
+   "summary": "مندوبين وخطوط سير وتحصيل وطلبات عملاء.",
+   "description": "مندوبين وخطوط سير وتحصيل وطلبات عملاء.",
+   "url": "",
+   "cover_url": "",
+   "accent": "#2f8f5b",
+   "tags": [
+    "الجملة والتوزيع"
+   ]
+  },
+  {
+   "id": "d20",
+   "name": "Nodeva CRM",
+   "industry": "العملاء والمبيعات",
+   "kind": "program",
+   "status": "request",
+   "summary": "عملاء محتملين وصفقات ومتابعات وتقارير.",
+   "description": "عملاء محتملين وصفقات ومتابعات وتقارير.",
+   "url": "",
+   "cover_url": "",
+   "accent": "#14a37f",
+   "tags": [
+    "العملاء والمبيعات"
+   ]
+  },
+  {
+   "id": "d21",
+   "name": "التسويق الإلكتروني",
+   "industry": "إعلانات ومحتوى وسوشيال ميديا",
+   "kind": "service",
+   "status": "available",
+   "summary": "حملات ممولة وإدارة صفحات وصناعة محتوى ومتابعة نتائج.",
+   "description": "حملات ممولة وإدارة صفحات وصناعة محتوى ومتابعة نتائج.",
+   "url": "",
+   "cover_url": "",
+   "accent": "#ff2d87",
+   "tags": [
+    "إعلانات ومحتوى وسوشيال ميديا"
+   ]
+  }
+ ]
+}
