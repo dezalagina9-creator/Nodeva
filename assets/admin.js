@@ -16,11 +16,11 @@
     root.innerHTML = '<form class="login" id="lf"><h1><img src="/n-mark.png" alt="">إدارة Nodeva</h1>' + (note ? '<div class="note">' + esc(note) + '</div>' : '') +
       '<label>البريد الإلكتروني<input id="em" type="email" autocomplete="username" required dir="ltr"></label>' +
       '<label>كلمة المرور<input id="pw" type="password" autocomplete="current-password" required minlength="8" dir="ltr"></label>' +
-      '<button class="btn main" type="submit">دخول</button><button class="btn" type="button" id="gg">الدخول بحساب Google</button>' +
+      '<button class="btn main" type="submit">دخول</button><button class="btn" type="button" id="gg">المتابعة باستخدام Google</button>' +
       '<button class="btn sm" type="button" id="su">إنشاء حساب الأدمن (أول مرة)</button><div class="msg" id="lm"></div></form>';
     $('lf').onsubmit = function (e) { e.preventDefault(); say('lm', 'جاري الدخول…'); sb.auth.signInWithPassword({ email: $('em').value.trim(), password: $('pw').value }).then(function (r) { if (r.error) say('lm', 'بيانات الدخول غلط أو الحساب مش مفعّل.', 'err'); else boot(); }); };
     $('su').onclick = function () { var em = $('em').value.trim(), pw = $('pw').value; if (!em || pw.length < 8) return say('lm', 'اكتب البريد وكلمة مرور 8 حروف على الأقل.', 'err'); sb.auth.signUp({ email: em, password: pw }).then(function (r) { if (r.error) say('lm', 'تعذّر إنشاء الحساب: ' + r.error.message, 'err'); else say('lm', r.data.session ? 'اتعمل الحساب.' : 'اتبعتلك رسالة تأكيد على البريد. أكّد الحساب وبعدها ادخل.', 'ok'); if (r.data && r.data.session) boot(); }); };
-    $('gg').onclick = function () { sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + '/admin' } }).then(function (r) { if (r.error) say('lm', 'الدخول بجوجل لسه مش مفعّل.', 'err'); }); };
+    $('gg').onclick = function () { sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + '/admin' } }).then(function (r) { if (r.error) say('lm', 'تعذّر الدخول بجوجل: ' + r.error.message, 'err'); }); };
   }
 
   function boot() {
