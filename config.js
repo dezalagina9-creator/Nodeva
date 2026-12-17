@@ -1,2 +1,1 @@
-// بيانات الاتصال بـ Supabase (المفتاح هنا هو anon العام وده طبيعي، والحماية بالـ RLS). سيبهم فاضيين لو لسه المشروع مش جاهز.
-window.NODEVA_CFG = { url: "", anonKey: "" };
+window.NODEVA_CFG={url:"https://euwgevsjgdbqmfhkwpvi.supabase.co",anonKey:"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV1d2dldnNqZ2RicW1maGt3cHZpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc0OTc3NDAsImV4cCI6MjExMzA3Mzc0MH0.x6ig3FH2dkvOjz-HppK-yH5CmL9Ynq-A84THyQqzAzY"};

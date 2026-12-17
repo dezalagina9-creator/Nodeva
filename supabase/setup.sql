@@ -35,13 +35,32 @@ drop policy if exists site_ins on storage.objects; create policy site_ins on sto
 drop policy if exists site_upd on storage.objects; create policy site_upd on storage.objects for update to authenticated using (bucket_id = 'site' and public.site_is_admin());
 drop policy if exists site_del on storage.objects; create policy site_del on storage.objects for delete to authenticated using (bucket_id = 'site' and public.site_is_admin());
 
-insert into public.site_settings (id, company_name, tagline, about, whatsapp)
-values (1, 'Nodeva', 'نبني برمجيات وتطبيقات بتشتغل', 'Nodeva شركة برمجة بتصمّم وتطوّر تطبيقات وبرامج وأنظمة، وبتقدّم خدمات التسويق الإلكتروني.', '201033316070')
+insert into public.site_settings (id, company_name, tagline, about, whatsapp, phone)
+values (1, 'Nodeva', 'برمجة وتسويق إلكتروني', 'Nodeva شركة برمجة وتسويق إلكتروني: بنصمّم وننفّذ برامج وتطبيقات لإدارة الشغل، وبنساعدك توصّل لعملائك بحملات ومحتوى.', '201033316070', '01033316070')
 on conflict (id) do nothing;
 insert into public.site_apps (name, kind, status, summary, description, url, accent, tags, sort_order)
 select * from (values
- ('Nodeva ERP', 'program', 'available', 'نظام إدارة موارد وتشغيل للشركات والمصانع.', 'حسابات ومخازن وموارد بشرية وتصنيع وفاتورة إلكترونية في نظام واحد، يشتغل على السحابة أو على سيرفر داخل شركتك.', 'https://black-system-e6716c12.vercel.app', '#3fd8e8', array['ERP','SCADA','سحابة'], 10),
- ('Nodeva Cashier', 'app', 'soon', 'برنامج كاشير للمحلات والمطاعم.', 'بيع سريع، مخزون، ورقابة على الورديات. قيد التطوير.', null, '#7c8cff', array['كاشير','نقاط بيع'], 20),
- ('التسويق الإلكتروني', 'service', 'available', 'حملات إعلانية ومحتوى وإدارة صفحات.', 'إعلانات ممولة، إدارة سوشيال ميديا، محتوى ومتابعة نتائج.', null, '#ffb454', array['إعلانات','سوشيال ميديا'], 30)
+ ('Nodeva ERP', 'program', 'available', 'حسابات ومخازن وموارد بشرية وتصنيع وفاتورة إلكترونية في نظام واحد.', 'حسابات ومخازن وموارد بشرية وتصنيع وفاتورة إلكترونية في نظام واحد.', 'https://nodeva93.vercel.app', '#2f8f5b', array['إدارة الشركات والمصانع'], 10),
+ ('Nodeva Cashier', 'app', 'soon', 'بيع سريع وفواتير ومخزون ورقابة على الورديات.', 'بيع سريع وفواتير ومخزون ورقابة على الورديات.', null, '#3b5bff', array['الكاشير ونقاط البيع'], 20),
+ ('Nodeva Pharmacy', 'program', 'request', 'أصناف وتواريخ صلاحية وروشتات وحدّ أدنى للمخزون.', 'أصناف وتواريخ صلاحية وروشتات وحدّ أدنى للمخزون.', null, '#14a37f', array['الصيدليات'], 30),
+ ('Nodeva Estate', 'program', 'request', 'وحدات وعقود وتحصيل أقساط وتقارير ملّاك.', 'وحدات وعقود وتحصيل أقساط وتقارير ملّاك.', null, '#7a2cf0', array['العقارات'], 40),
+ ('Nodeva Contractors', 'program', 'request', 'مشاريع ومستخلصات ومقاولين باطن وتكاليف فعلية.', 'مشاريع ومستخلصات ومقاولين باطن وتكاليف فعلية.', null, '#ff7a4d', array['المقاولات'], 50),
+ ('Nodeva Restaurants', 'program', 'request', 'طلبات وأصناف ووصفات وتكلفة وجبات وفروع.', 'طلبات وأصناف ووصفات وتكلفة وجبات وفروع.', null, '#ff2d87', array['المطاعم والكافيهات'], 60),
+ ('Nodeva Clinic', 'program', 'request', 'مواعيد وملفات مرضى وفواتير وخدمات.', 'مواعيد وملفات مرضى وفواتير وخدمات.', null, '#0aa5c0', array['العيادات والمراكز الطبية'], 70),
+ ('Nodeva School', 'program', 'request', 'طلاب ورسوم وحضور ودرجات وأولياء أمور.', 'طلاب ورسوم وحضور ودرجات وأولياء أمور.', null, '#3b5bff', array['المدارس والمعاهد'], 80),
+ ('Nodeva Hotel', 'program', 'request', 'غرف وحجوزات وإشغال وخدمات.', 'غرف وحجوزات وإشغال وخدمات.', null, '#7a2cf0', array['الفنادق والشاليهات'], 90),
+ ('Nodeva Factory', 'program', 'request', 'أوامر تشغيل وخامات وتكلفة إنتاج وجودة.', 'أوامر تشغيل وخامات وتكلفة إنتاج وجودة.', null, '#2f8f5b', array['المصانع والإنتاج'], 100),
+ ('Nodeva Warehouse', 'program', 'request', 'أرصدة وجرد وأرفف وحركات بين المخازن.', 'أرصدة وجرد وأرفف وحركات بين المخازن.', null, '#ff7a4d', array['المخازن والمستودعات'], 110),
+ ('Nodeva HR', 'program', 'request', 'موظفين وحضور وبصمة ومرتبات وإجازات.', 'موظفين وحضور وبصمة ومرتبات وإجازات.', null, '#14a37f', array['الموارد البشرية'], 120),
+ ('Nodeva Accounts', 'program', 'request', 'دليل حسابات وقيود وميزان مراجعة وتقارير مالية.', 'دليل حسابات وقيود وميزان مراجعة وتقارير مالية.', null, '#3b5bff', array['الحسابات والمحاسبة'], 130),
+ ('Nodeva Fleet', 'program', 'request', 'مركبات وسائقين ورحلات ووقود وصيانة.', 'مركبات وسائقين ورحلات ووقود وصيانة.', null, '#0aa5c0', array['النقل والأساطيل'], 140),
+ ('Nodeva Gym', 'program', 'request', 'اشتراكات وحضور ومدربين وتجديدات.', 'اشتراكات وحضور ومدربين وتجديدات.', null, '#ff2d87', array['الجيم والنوادي'], 150),
+ ('Nodeva Salon', 'program', 'request', 'حجوزات وخدمات وعمولات عاملين ومنتجات.', 'حجوزات وخدمات وعمولات عاملين ومنتجات.', null, '#7a2cf0', array['الصالونات ومراكز التجميل'], 160),
+ ('Nodeva Retail', 'program', 'request', 'أصناف وباركود وعروض وموردين وفروع.', 'أصناف وباركود وعروض وموردين وفروع.', null, '#ff7a4d', array['السوبر ماركت والتجزئة'], 170),
+ ('Nodeva Garage', 'program', 'request', 'أوامر شغل وقطع غيار وعملاء ومتابعة سيارات.', 'أوامر شغل وقطع غيار وعملاء ومتابعة سيارات.', null, '#3b5bff', array['ورش وخدمات السيارات'], 180),
+ ('Nodeva Distribution', 'program', 'request', 'مندوبين وخطوط سير وتحصيل وطلبات عملاء.', 'مندوبين وخطوط سير وتحصيل وطلبات عملاء.', null, '#2f8f5b', array['الجملة والتوزيع'], 190),
+ ('Nodeva CRM', 'program', 'request', 'عملاء محتملين وصفقات ومتابعات وتقارير.', 'عملاء محتملين وصفقات ومتابعات وتقارير.', null, '#14a37f', array['العملاء والمبيعات'], 200),
+ ('التسويق الإلكتروني', 'service', 'available', 'حملات ممولة وإدارة صفحات وصناعة محتوى ومتابعة نتائج.', 'حملات ممولة وإدارة صفحات وصناعة محتوى ومتابعة نتائج.', null, '#ff2d87', array['إعلانات ومحتوى وسوشيال ميديا'], 210)
 ) v(name, kind, status, summary, description, url, accent, tags, sort_order)
 where not exists (select 1 from public.site_apps);
+
