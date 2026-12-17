@@ -1,0 +1,6 @@
+{"settings":{"company_name":"Nodeva","tagline":"نبني برمجيات وتطبيقات بتشتغل","about":"Nodeva شركة برمجة بتصمّم وتطوّر تطبيقات وبرامج وأنظمة، وبتقدّم خدمات التسويق الإلكتروني.","whatsapp":"201033316070","email":"","phone":"01033316070","address":"","commercial_register":"","tax_id":"","socials":{}},
+"apps":[
+{"id":"d1","name":"Nodeva ERP","kind":"program","status":"available","summary":"نظام إدارة موارد وتشغيل للشركات والمصانع.","description":"حسابات ومخازن وموارد بشرية وتصنيع وفاتورة إلكترونية في نظام واحد، يشتغل على السحابة أو على سيرفر داخل شركتك.","url":"https://black-system-e6716c12.vercel.app","cover_url":"","accent":"#3fd8e8","tags":["ERP","SCADA","سحابة"]},
+{"id":"d2","name":"Nodeva Cashier","kind":"app","status":"soon","summary":"برنامج كاشير للمحلات والمطاعم.","description":"بيع سريع، مخزون، ورقابة على الورديات. قيد التطوير.","url":"","cover_url":"","accent":"#7c8cff","tags":["كاشير","نقاط بيع"]},
+{"id":"d3","name":"التسويق الإلكتروني","kind":"service","status":"available","summary":"حملات إعلانية ومحتوى وإدارة صفحات.","description":"إعلانات ممولة، إدارة سوشيال ميديا، محتوى ومتابعة نتائج.","url":"","cover_url":"","accent":"#ffb454","tags":["إعلانات","سوشيال ميديا"]}
+]}
