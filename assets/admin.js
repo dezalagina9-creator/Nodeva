@@ -8,7 +8,7 @@
     return;
   }
   var sb = window.supabase.createClient(cfg.url, cfg.anonKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
-  var state = { tab: 'apps', apps: [], settings: {} };
+  var state = { tab: 'leads', apps: [], settings: {} };
 
   function say(id, text, cls) { var el = $(id); if (el) { el.textContent = text || ''; el.className = 'msg ' + (cls || ''); } }
 
@@ -38,14 +38,14 @@
 
   function panel() {
     root.innerHTML = '<div class="bar2"><div class="brand"><img src="/n-mark.png" alt="" width="34" height="34">NODEVA</div><div><span class="msg" dir="ltr">' + esc(state.email) + '</span> <a class="btn sm" href="/" target="_blank">الموقع</a> <button class="btn sm" id="out">خروج</button></div></div>' +
-      '<div class="tabs" role="tablist"><button role="tab" data-t="apps">الأعمال والبطاقات</button><button role="tab" data-t="co">بيانات الشركة</button></div><div id="view"></div><dialog id="dlg"></dialog>';
+      '<div class="tabs" role="tablist"><button role="tab" data-t="leads">الطلبات</button><button role="tab" data-t="apps">الأنظمة والبطاقات</button><button role="tab" data-t="posts">المقالات</button><button role="tab" data-t="jobs">الوظائف</button><button role="tab" data-t="co">بيانات الشركة</button></div><div id="view"></div><dialog id="dlg"></dialog>';
     $('out').onclick = function () { sb.auth.signOut().then(function () { loginView(); }); };
     root.querySelectorAll('.tabs button').forEach(function (b) { b.onclick = function () { state.tab = b.dataset.t; show(); }; });
     show();
   }
   function show() {
     root.querySelectorAll('.tabs button').forEach(function (b) { b.setAttribute('aria-selected', b.dataset.t === state.tab); });
-    if (state.tab === 'co') companyView(); else appsView();
+    if (state.tab === 'co') companyView(); else if (state.tab === 'leads') leadsView(); else if (state.tab === 'posts' || state.tab === 'jobs') genView(state.tab); else appsView();
   }
 
   var F = [['company_name', 'اسم الشركة'], ['tagline', 'العنوان الرئيسي للموقع'], ['phone', 'الهاتف'], ['whatsapp', 'رقم واتساب بالصيغة الدولية (مثال 201033316070)'], ['email', 'البريد الإلكتروني'], ['address', 'العنوان'], ['commercial_register', 'السجل التجاري'], ['tax_id', 'الرقم الضريبي']];
@@ -83,6 +83,9 @@
       '<label>الحالة<select id="a_status"><option value="available">متاح الآن</option><option value="request">حسب الطلب</option><option value="soon">قريباً</option></select></label>' +
       '<label class="full">وصف قصير (يظهر على البطاقة)<input id="a_summary" value="' + esc(a.summary) + '"></label>' +
       '<label class="full">الوصف الكامل<textarea id="a_desc">' + esc(a.description) + '</textarea></label>' +
+      '<div class="full" style="color:var(--mute)">النسخة الإنجليزية (تظهر لما الزائر يختار English)</div>' +
+      '<label>Name<input id="e_name" dir="ltr" value="' + esc((a.en || {}).name) + '"></label><label>Industry<input id="e_ind" dir="ltr" value="' + esc((a.en || {}).industry) + '"></label>' +
+      '<label class="full">Summary<input id="e_sum" dir="ltr" value="' + esc((a.en || {}).summary) + '"></label><label class="full">Description<textarea id="e_desc" dir="ltr">' + esc((a.en || {}).description) + '</textarea></label>' +
       '<label class="full">رابط الفتح (اختياري)<input id="a_url" dir="ltr" placeholder="https://" value="' + esc(a.url) + '"></label>' +
       '<label>اللون<input id="a_accent" type="color" value="' + esc(a.accent || '#3fd8e8') + '"></label>' +
       '<label>الترتيب (الأصغر أولاً)<input id="a_sort" type="number" value="' + esc(a.sort_order) + '"></label>' +
@@ -109,7 +112,7 @@
     };
     $('af').onsubmit = function (e) {
       e.preventDefault(); say('am', 'جاري الحفظ…');
-      var row = { name: $('a_name').value.trim(), kind: $('a_kind').value, status: $('a_status').value, summary: $('a_summary').value.trim(), description: $('a_desc').value.trim(), url: $('a_url').value.trim(), cover_url: cover, accent: $('a_accent').value, sort_order: parseInt($('a_sort').value, 10) || 100, published: $('a_pub').checked, tags: $('a_tags').value.split(/[,،]/).map(function (t) { return t.trim(); }).filter(Boolean), updated_at: new Date().toISOString() };
+      var row = { en: { name: $('e_name').value.trim(), industry: $('e_ind').value.trim(), summary: $('e_sum').value.trim(), description: $('e_desc').value.trim() }, name: $('a_name').value.trim(), kind: $('a_kind').value, status: $('a_status').value, summary: $('a_summary').value.trim(), description: $('a_desc').value.trim(), url: $('a_url').value.trim(), cover_url: cover, accent: $('a_accent').value, sort_order: parseInt($('a_sort').value, 10) || 100, published: $('a_pub').checked, tags: $('a_tags').value.split(/[,،]/).map(function (t) { return t.trim(); }).filter(Boolean), updated_at: new Date().toISOString() };
       if (row.url && !/^https?:\/\//i.test(row.url)) return say('am', 'الرابط لازم يبدأ بـ https://', 'err');
       var q = isNew ? sb.from('site_apps').insert(row).select() : sb.from('site_apps').update(row).eq('id', a.id).select();
       q.then(function (r) {
@@ -119,6 +122,68 @@
       });
     };
     d.showModal();
+  }
+
+
+  /* ===== الطلبات / المقالات / الوظائف ===== */
+  var GEN = {
+    posts: { table: 'site_posts', title: 'المقالات', order: ['published_at', false], newRow: function () { return { title_ar: '', title_en: '', slug: '', excerpt_ar: '', excerpt_en: '', body_ar: '', body_en: '', cover_url: '', published: false }; },
+      fields: [['title_ar', 'العنوان بالعربي', 'text'], ['title_en', 'Title (English)', 'text', 'ltr'], ['slug', 'الرابط (حروف إنجليزي وشرطات، مثال: why-erp)', 'text', 'ltr'], ['excerpt_ar', 'ملخص بالعربي', 'text'], ['excerpt_en', 'Summary (English)', 'text', 'ltr'], ['body_ar', 'النص بالعربي (سطر فاضي بين كل فقرة)', 'area'], ['body_en', 'Body (English)', 'area', 'ltr'], ['cover_url', 'صورة الغلاف', 'image'], ['published', 'منشور على الموقع', 'check']],
+      label: function (r) { return r.title_ar || r.title_en || '(بدون عنوان)'; }, sub: function (r) { return (r.published ? 'منشور' : 'مسودة') + ' · ' + new Date(r.published_at).toLocaleDateString('ar-EG'); } },
+    jobs: { table: 'site_jobs', title: 'الوظائف', order: ['sort_order', true], newRow: function () { return { title_ar: '', title_en: '', kind: 'دوام كامل', location: '', desc_ar: '', desc_en: '', sort_order: 100, published: true }; },
+      fields: [['title_ar', 'المسمى بالعربي', 'text'], ['title_en', 'Title (English)', 'text', 'ltr'], ['kind', 'نوع الوظيفة (دوام كامل / جزئي / ريموت)', 'text'], ['location', 'المكان', 'text'], ['desc_ar', 'الوصف بالعربي', 'area'], ['desc_en', 'Description (English)', 'area', 'ltr'], ['sort_order', 'الترتيب', 'number'], ['published', 'منشورة على الموقع', 'check']],
+      label: function (r) { return r.title_ar || r.title_en || '(بدون عنوان)'; }, sub: function (r) { return r.published ? 'منشورة' : 'مخفية'; } }
+  };
+  function genView(k) {
+    var G = GEN[k];
+    sb.from(G.table).select('*').order(G.order[0], { ascending: G.order[1] }).limit(300).then(function (r) {
+      var rows = r.data || [];
+      $('view').innerHTML = '<div class="head"><h2 style="font-size:22px">' + G.title + ' (' + rows.length + ')</h2><button class="btn main" id="gadd">+ جديد</button></div><div class="list" style="margin-top:16px">' +
+        (rows.map(function (x, i) { return '<div class="item"><div class="t"><b>' + esc(G.label(x)) + '</b><small>' + esc(G.sub(x)) + '</small></div><button class="btn sm" data-g="' + i + '">تعديل</button></div>'; }).join('') || '<p class="msg">لسه مفيش حاجة. اضغط «جديد».</p>') + '</div>';
+      $('gadd').onclick = function () { genEditor(k, null, rows); };
+      root.querySelectorAll('[data-g]').forEach(function (b) { b.onclick = function () { genEditor(k, rows[+b.dataset.g], rows); }; });
+    });
+  }
+  function genEditor(k, row, rows) {
+    var G = GEN[k], isNew = !row; row = row || G.newRow(); var d = $('dlg'), cover = row.cover_url || '';
+    d.innerHTML = '<form class="form" id="gf"><h2 class="full" style="font-size:22px">' + (isNew ? 'جديد' : 'تعديل') + '</h2>' + G.fields.map(function (f) {
+      var id = 'g_' + f[0], v = row[f[0]] == null ? '' : row[f[0]], dir = f[3] ? ' dir="' + f[3] + '"' : '';
+      if (f[2] === 'area') return '<label class="full">' + f[1] + '<textarea id="' + id + '" rows="7"' + dir + '>' + esc(v) + '</textarea></label>';
+      if (f[2] === 'check') return '<label class="chk full"><input type="checkbox" id="' + id + '"' + (row[f[0]] ? ' checked' : '') + '> ' + f[1] + '</label>';
+      if (f[2] === 'image') return '<div class="full"><img class="thumb" id="g_th" alt="" ' + (cover ? 'src="' + esc(cover) + '"' : 'hidden') + '><label>' + f[1] + '<input id="g_file" type="file" accept="image/png,image/jpeg,image/webp"></label></div>';
+      return '<label class="full">' + f[1] + '<input id="' + id + '"' + (f[2] === 'number' ? ' type="number"' : '') + dir + ' value="' + esc(v) + '"></label>';
+    }).join('') + '<div class="full bar2"><div><button class="btn main" type="submit">حفظ</button> <button class="btn" type="button" id="gcl">إلغاء</button></div>' + (isNew ? '' : '<button class="btn danger sm" type="button" id="gdel">حذف</button>') + '</div><div class="full msg" id="gm"></div></form>';
+    var fi = $('g_file'); if (fi) fi.onchange = function () {
+      var f = this.files[0]; if (!f) return; if (f.size > 4 * 1024 * 1024) return say('gm', 'الصورة أكبر من 4 ميجا.', 'err'); say('gm', 'جاري رفع الصورة…');
+      var ext = (f.type.split('/')[1] || 'png').replace('jpeg', 'jpg'), path = 'covers/' + Date.now() + '-' + Math.random().toString(36).slice(2, 8) + '.' + ext;
+      sb.storage.from('site').upload(path, f, { contentType: f.type }).then(function (r) { if (r.error) return say('gm', 'فشل الرفع: ' + r.error.message, 'err'); cover = sb.storage.from('site').getPublicUrl(path).data.publicUrl; $('g_th').src = cover; $('g_th').hidden = false; say('gm', 'اترفعت. اضغط حفظ.', 'ok'); });
+    };
+    $('gcl').onclick = function () { d.close(); };
+    if (!isNew) $('gdel').onclick = function () { if (!confirm('تحذف نهائياً؟')) return; sb.from(G.table).delete().eq('id', row.id).select('id').then(function (r) { if (r.error || !r.data || !r.data.length) return say('gm', 'ما اتحذفش.', 'err'); d.close(); genView(k); }); };
+    $('gf').onsubmit = function (e) {
+      e.preventDefault(); say('gm', 'جاري الحفظ…'); var out = {};
+      G.fields.forEach(function (f) { var el = $('g_' + f[0]); if (f[2] === 'image') out.cover_url = cover; else if (f[2] === 'check') out[f[0]] = el.checked; else if (f[2] === 'number') out[f[0]] = parseInt(el.value, 10) || 0; else out[f[0]] = el.value.trim(); });
+      if (k === 'posts') { out.slug = (out.slug || '').toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '') || null; if (!out.title_ar && !out.title_en) return say('gm', 'اكتب عنوان.', 'err'); }
+      out.updated_at = new Date().toISOString();
+      var q = isNew ? sb.from(G.table).insert(out).select() : sb.from(G.table).update(out).eq('id', row.id).select();
+      q.then(function (r) { if (r.error || !r.data || !r.data.length) return say('gm', 'ما اتحفظش: ' + (r.error ? r.error.message : 'الصلاحية رفضت'), 'err'); d.close(); genView(k); });
+    };
+    d.showModal();
+  }
+  var LST = [['new', 'جديد'], ['contacted', 'اتم التواصل'], ['quoted', 'اتبعت عرض سعر'], ['won', 'اتم الاتفاق'], ['lost', 'مش مهتم']];
+  function leadsView() {
+    sb.from('site_leads').select('*').order('created_at', { ascending: false }).limit(300).then(function (r) {
+      var rows = r.data || [];
+      $('view').innerHTML = '<div class="head"><h2 style="font-size:22px">الطلبات (' + rows.length + ')</h2></div><div class="list" style="margin-top:16px">' +
+        (rows.map(function (x, i) {
+          var wa = 'https://wa.me/' + String(x.phone || '').replace(/\D/g, '');
+          return '<div class="item" style="align-items:flex-start;flex-wrap:wrap"><div class="t"><b>' + esc(x.name) + ' <span class="pill">' + esc(x.service || '') + '</span></b><small>' + new Date(x.created_at).toLocaleString('ar-EG') + ' · ' + esc(x.country || '') + (x.company ? ' · ' + esc(x.company) : '') + (x.employees ? ' · ' + esc(x.employees) + ' موظف' : '') + (x.budget ? ' · ' + esc(x.budget) : '') + '</small>' +
+            '<p style="margin-top:6px;white-space:pre-wrap">' + esc(x.message) + '</p><small dir="ltr">' + esc(x.phone || '') + (x.email ? ' · ' + esc(x.email) : '') + '</small></div>' +
+            '<div style="display:grid;gap:6px"><select data-ls="' + i + '">' + LST.map(function (o) { return '<option value="' + o[0] + '"' + (x.status === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select><a class="btn sm" target="_blank" rel="noopener" href="' + esc(wa) + '">واتساب</a><button class="btn danger sm" data-ld="' + i + '">حذف</button></div></div>';
+        }).join('') || '<p class="msg">لسه مفيش طلبات.</p>') + '</div>';
+      root.querySelectorAll('[data-ls]').forEach(function (el) { el.onchange = function () { sb.from('site_leads').update({ status: el.value }).eq('id', rows[+el.dataset.ls].id).then(function (r) { if (r.error) alert('ما اتحفظش'); }); }; });
+      root.querySelectorAll('[data-ld]').forEach(function (el) { el.onclick = function () { if (!confirm('تحذف الطلب نهائياً؟')) return; sb.from('site_leads').delete().eq('id', rows[+el.dataset.ld].id).select('id').then(function () { leadsView(); }); }; });
+    });
   }
 
   sb.auth.onAuthStateChange(function (ev) { if (ev === 'SIGNED_IN' && !state.email) boot(); });

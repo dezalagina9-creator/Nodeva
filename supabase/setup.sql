@@ -64,3 +64,10 @@ select * from (values
 ) v(name, kind, status, summary, description, url, accent, tags, sort_order)
 where not exists (select 1 from public.site_apps);
 
+
+-- ===== v2: leads / posts / jobs / en =====
+alter table site_apps add column if not exists en jsonb;
+create table if not exists site_leads(id uuid primary key default gen_random_uuid(), created_at timestamptz default now(), name text not null, email text, phone text, country text, company text, employees text, service text, budget text, message text, status text default 'new', note text);
+create table if not exists site_posts(id uuid primary key default gen_random_uuid(), slug text unique, title_ar text, title_en text, excerpt_ar text, excerpt_en text, body_ar text, body_en text, cover_url text, published boolean default false, published_at timestamptz default now(), updated_at timestamptz default now());
+create table if not exists site_jobs(id uuid primary key default gen_random_uuid(), title_ar text, title_en text, kind text, location text, desc_ar text, desc_en text, published boolean default true, sort_order int default 100, updated_at timestamptz default now());
+-- (RLS policies are in the applied migration nodeva_site_v2_leads_posts_jobs)
