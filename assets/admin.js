@@ -99,22 +99,26 @@
       '<label>اللون<input id="a_accent" type="color" value="' + esc(a.accent || '#3fd8e8') + '"></label>' +
       '<label>الترتيب (الأصغر أولاً)<input id="a_sort" type="number" value="' + esc(a.sort_order) + '"></label>' +
       '<label class="full">وسوم مفصولة بفاصلة<input id="a_tags" value="' + esc((a.tags || []).join('، ')) + '"></label>' +
-      '<div class="full"><img class="thumb" id="th" alt="" ' + (a.cover_url ? 'src="' + esc(a.cover_url) + '"' : 'hidden') + '><label>صورة الغلاف (اختياري). لو سبتها فاضية هيتصوّر الموقع تلقائياً من رابط الفتح<input id="a_file" type="file" accept="image/png,image/jpeg,image/webp"></label><button class="btn sm" type="button" id="a_snap">صوّر من رابط الفتح</button></div>' +
+      '<div class="full"><div style="color:var(--mute);margin-bottom:6px">صور النظام (لحد 3 صور. الأولى هي صورة البطاقة)</div><div class="slots" id="slots"></div></div>' +
       '<label class="chk full"><input type="checkbox" id="a_pub"' + (a.published ? ' checked' : '') + '> منشور على الموقع</label>' +
       '<div class="full bar2"><div><button class="btn main" type="submit">حفظ</button> <button class="btn" type="button" id="cl">إلغاء</button></div>' + (isNew ? '' : '<button class="btn danger sm" type="button" id="del">حذف</button>') + '</div><div class="full msg" id="am"></div></form>';
-    $('a_snap').onclick = function () { var u = $('a_url').value.trim(); if (!/^https?:\/\//i.test(u)) return say('am', 'اكتب رابط الفتح الأول.', 'err'); cover = 'https://image.thum.io/get/width/1100/crop/700/noanimate/' + u; $('th').src = cover; $('th').hidden = false; say('am', 'اتصوّرت من الرابط. اضغط حفظ. لو النظام بيطلب تسجيل دخول هتظهر صفحة الدخول بس، ارفع صورة بدالها.', 'ok'); };
     $('a_kind').value = a.kind; $('a_status').value = a.status;
-    var cover = a.cover_url || '';
-    $('a_file').onchange = function () {
-      var f = this.files[0]; if (!f) return;
-      if (f.size > 4 * 1024 * 1024) return say('am', 'الصورة أكبر من 4 ميجا.', 'err');
-      say('am', 'جاري رفع الصورة…');
-      var ext = (f.type.split('/')[1] || 'png').replace('jpeg', 'jpg'), path = 'covers/' + Date.now() + '-' + Math.random().toString(36).slice(2, 8) + '.' + ext;
-      sb.storage.from('site').upload(path, f, { contentType: f.type, upsert: false }).then(function (r) {
-        if (r.error) return say('am', 'فشل الرفع: ' + r.error.message, 'err');
-        cover = sb.storage.from('site').getPublicUrl(path).data.publicUrl; $('th').src = cover; $('th').hidden = false; say('am', 'اترفعت الصورة. اضغط حفظ.', 'ok');
-      });
-    };
+    var imgs = ((a.gallery && a.gallery.length) ? a.gallery : (a.cover_url ? [a.cover_url] : [])).slice(0, 3);
+    function drawSlots() {
+      var box = $('slots'); box.innerHTML = [0, 1, 2].map(function (k) { return '<div class="slot"><div class="ph">' + (imgs[k] ? '<img src="' + esc(imgs[k]) + '" alt="">' : '<span>صورة ' + (k + 1) + '</span>') + '</div><input type="file" accept="image/png,image/jpeg,image/webp" data-k="' + k + '">' + (imgs[k] ? '<button class="btn sm" type="button" data-r="' + k + '">إزالة</button>' : '') + '</div>'; }).join('');
+      box.querySelectorAll('input[type=file]').forEach(function (inp) { inp.onchange = function () {
+        var f = inp.files[0], k = +inp.dataset.k; if (!f) return;
+        if (f.size > 4 * 1024 * 1024) return say('am', 'الصورة أكبر من 4 ميجا.', 'err');
+        say('am', 'جاري رفع الصورة…');
+        var ext = (f.type.split('/')[1] || 'png').replace('jpeg', 'jpg'), path = 'covers/' + Date.now() + '-' + Math.random().toString(36).slice(2, 8) + '.' + ext;
+        sb.storage.from('site').upload(path, f, { contentType: f.type, upsert: false }).then(function (r) {
+          if (r.error) return say('am', 'فشل الرفع: ' + r.error.message, 'err');
+          imgs[k] = sb.storage.from('site').getPublicUrl(path).data.publicUrl; imgs = imgs.filter(Boolean).concat(); drawSlots(); say('am', 'اترفعت الصورة. اضغط حفظ.', 'ok');
+        });
+      }; });
+      box.querySelectorAll('[data-r]').forEach(function (b) { b.onclick = function () { imgs.splice(+b.dataset.r, 1); drawSlots(); }; });
+    }
+    drawSlots();
     $('cl').onclick = function () { d.close(); };
     if (!isNew) $('del').onclick = function () {
       if (!confirm('تحذف «' + a.name + '» نهائياً؟')) return;
@@ -122,7 +126,7 @@
     };
     $('af').onsubmit = function (e) {
       e.preventDefault(); say('am', 'جاري الحفظ…');
-      var row = { en: { name: $('e_name').value.trim(), industry: $('e_ind').value.trim(), summary: $('e_sum').value.trim(), description: $('e_desc').value.trim() }, name: $('a_name').value.trim(), kind: $('a_kind').value, status: $('a_status').value, summary: $('a_summary').value.trim(), description: $('a_desc').value.trim(), url: $('a_url').value.trim(), cover_url: cover, accent: $('a_accent').value, sort_order: parseInt($('a_sort').value, 10) || 100, published: $('a_pub').checked, tags: $('a_tags').value.split(/[,،]/).map(function (t) { return t.trim(); }).filter(Boolean), updated_at: new Date().toISOString() };
+      var row = { en: { name: $('e_name').value.trim(), industry: $('e_ind').value.trim(), summary: $('e_sum').value.trim(), description: $('e_desc').value.trim() }, name: $('a_name').value.trim(), kind: $('a_kind').value, status: $('a_status').value, summary: $('a_summary').value.trim(), description: $('a_desc').value.trim(), url: $('a_url').value.trim(), cover_url: imgs[0] || '', gallery: imgs.filter(Boolean).slice(0, 3), accent: $('a_accent').value, sort_order: parseInt($('a_sort').value, 10) || 100, published: $('a_pub').checked, tags: $('a_tags').value.split(/[,،]/).map(function (t) { return t.trim(); }).filter(Boolean), updated_at: new Date().toISOString() };
       if (row.url && !/^https?:\/\//i.test(row.url)) return say('am', 'الرابط لازم يبدأ بـ https://', 'err');
       var q = isNew ? sb.from('site_apps').insert(row).select() : sb.from('site_apps').update(row).eq('id', a.id).select();
       q.then(function (r) {

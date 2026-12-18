@@ -35,7 +35,7 @@
       NV.apps = (r[1] && r[1].length) ? r[1] : (d.apps || []); NV.posts = r[2] || []; NV.jobs = r[3] || [];
     });
   };
-  NV.app = function (a) { var e = a.en || {}; return { id: a.id, kind: a.kind, status: a.status, url: a.url, cover_url: a.cover_url, accent: a.accent, name: lang === 'en' ? (e.name || a.name) : a.name, industry: lang === 'en' ? (e.industry || '') : (a.industry || (a.tags && a.tags[0]) || ''), summary: lang === 'en' ? (e.summary || a.summary) : a.summary, description: lang === 'en' ? (e.description || a.description || a.summary) : (a.description || a.summary), raw: a.name }; };
+  NV.app = function (a) { var e = a.en || {}; return { id: a.id, kind: a.kind, status: a.status, url: a.url, cover_url: a.cover_url, gallery: Array.isArray(a.gallery) ? a.gallery.filter(function (u) { return NV.safeUrl(u); }).slice(0, 3) : [], accent: a.accent, name: lang === 'en' ? (e.name || a.name) : a.name, industry: lang === 'en' ? (e.industry || '') : (a.industry || (a.tags && a.tags[0]) || ''), summary: lang === 'en' ? (e.summary || a.summary) : a.summary, description: lang === 'en' ? (e.description || a.description || a.summary) : (a.description || a.summary), raw: a.name }; };
 
   /* ---------- شكل واجهة البرنامج (رسمة) ---------- */
   NV.mock = function (ac, seed) {

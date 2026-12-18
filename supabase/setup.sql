@@ -71,3 +71,5 @@ create table if not exists site_leads(id uuid primary key default gen_random_uui
 create table if not exists site_posts(id uuid primary key default gen_random_uuid(), slug text unique, title_ar text, title_en text, excerpt_ar text, excerpt_en text, body_ar text, body_en text, cover_url text, published boolean default false, published_at timestamptz default now(), updated_at timestamptz default now());
 create table if not exists site_jobs(id uuid primary key default gen_random_uuid(), title_ar text, title_en text, kind text, location text, desc_ar text, desc_en text, published boolean default true, sort_order int default 100, updated_at timestamptz default now());
 -- (RLS policies are in the applied migration nodeva_site_v2_leads_posts_jobs)
+alter table site_apps add column if not exists gallery jsonb not null default '[]'::jsonb;
+alter table site_settings add column if not exists google_client_id text;
