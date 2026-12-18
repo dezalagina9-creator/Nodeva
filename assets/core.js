@@ -56,7 +56,7 @@
     var links = '<li><a href="/"' + act('/') + '>' + NV.t('home') + '</a></li><li><a href="/about"' + act('/about') + '>' + NV.t('about') + '</a></li>' +
       '<li class="hasdd"><a href="/services"' + act('/services') + '>' + NV.t('services') + ' <small>▾</small></a><div class="dd">' + dd + '</div></li>' +
       '<li><a href="/solutions"' + act('/solutions') + '>' + NV.t('solutions') + '</a></li><li><a href="/work"' + act('/work') + '>' + NV.t('work') + '</a></li><li><a href="/blog"' + act('/blog') + '>' + NV.t('blog') + '</a></li><li><a href="/contact"' + act('/contact') + '>' + NV.t('contact') + '</a></li>';
-    return '<header class="nav"><div class="wrap"><a href="/" aria-label="Nodeva" class="lg"><img src="/assets/logo-dark.png" alt="Nodeva" width="120" height="30"></a><ul class="menu">' + links + '</ul><div class="nr"><button class="lgbtn" id="lgbtn" type="button">' + NV.t('lang') + '</button><a class="wab" href="' + esc(NV.wa('')) + '" target="_blank" rel="noopener" aria-label="WhatsApp">' + WA_SVG + '</a><a class="cta g hide-s" href="/contact">' + NV.t('start') + '</a><button class="burger" id="burger" type="button" aria-label="Menu" aria-expanded="false"><span></span><span></span><span></span></button></div></div><div class="mnav" id="mnav"><ul>' + links.replace(/<div class="dd">[\s\S]*?<\/div>/, '').replace(/ <small>▾<\/small>/, '') + '</ul><a class="cta g" href="/contact">' + NV.t('start') + '</a></div></header>';
+    return '<header class="nav"><div class="wrap"><a href="/" aria-label="Nodeva" class="lg"><img src="/assets/logo-dark.png" alt="Nodeva" width="120" height="30"></a><ul class="menu">' + links + '</ul><div class="nr"><button class="lgbtn li" id="loginbtn" type="button">'+NV.pick('تسجيل الدخول','Sign in')+'</button><button class="lgbtn" id="lgbtn" type="button">' + NV.t('lang') + '</button><a class="wab" href="' + esc(NV.wa('')) + '" target="_blank" rel="noopener" aria-label="WhatsApp">' + WA_SVG + '</a><a class="cta g hide-s" href="/contact">' + NV.t('start') + '</a><button class="burger" id="burger" type="button" aria-label="Menu" aria-expanded="false"><span></span><span></span><span></span></button></div></div><div class="mnav" id="mnav"><ul>' + links.replace(/<div class="dd">[\s\S]*?<\/div>/, '').replace(/ <small>▾<\/small>/, '') + '</ul><a class="cta g" href="/contact">' + NV.t('start') + '</a></div></header>';
   }
   function footer() {
     var S = NV.S, ph = S.phone || '01033316070';
@@ -93,10 +93,55 @@
     document.getElementById('app').innerHTML = out.html || '';
     document.getElementById('hdr').innerHTML = header(); document.getElementById('ftr').innerHTML = footer();
     setMeta(out.meta);
+    document.getElementById('loginbtn').onclick = NV.openLogin; try { if (localStorage.getItem('sb-' + (cfg.url || '').split('//')[1].split('.')[0] + '-auth-token')) NV.userBadge(); } catch (e) {}
     document.getElementById('lgbtn').onclick = function () { lang = lang === 'ar' ? 'en' : 'ar'; try { localStorage.setItem('nv_lang', lang); } catch (e) {} NV.render(); window.scrollTo(0, 0); };
     var b = document.getElementById('burger'), m = document.getElementById('mnav'); b.onclick = function () { var o = m.classList.toggle('open'); b.setAttribute('aria-expanded', o); };
     if (out.after) out.after();
     document.documentElement.classList.add('js'); reveal();
+  };
+
+  /* ===== تسجيل الدخول (بطاقة) ===== */
+  var _sb = null;
+  function sbClient() {
+    return new Promise(function (ok, no) {
+      if (_sb) return ok(_sb);
+      function mk() { _sb = window.supabase.createClient(cfg.url, cfg.anonKey); ok(_sb); }
+      if (window.supabase) return mk();
+      var sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js'; sc.onload = mk; sc.onerror = no; document.head.appendChild(sc);
+    });
+  }
+  NV.openLogin = function () {
+    var d = document.getElementById('authdlg');
+    if (!d) { d = document.createElement('dialog'); d.id = 'authdlg'; document.body.appendChild(d); }
+    var p = NV.pick, mode = 'in';
+    function draw(msg, cls) {
+      d.innerHTML = '<div class="auth"><button class="x" type="button" id="ax" aria-label="Close">×</button><h2>' + (mode === 'in' ? p('تسجيل الدخول', 'Sign in') : p('إنشاء حساب', 'Create account')) + '</h2>' +
+        '<button type="button" class="gbtn" id="ag"><svg viewBox="0 0 48 48" width="20" height="20"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.5-4.1 7-10.2 7-17.6z"/><path fill="#FBBC05" d="M10.5 28.7a14.5 14.5 0 010-9.4l-7.9-6.1a24 24 0 000 21.6l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>' + p('المتابعة باستخدام Google', 'Continue with Google') + '</button>' +
+        '<div class="or"><span>' + p('أو بالبريد الإلكتروني', 'or with email') + '</span></div>' +
+        '<form id="af"><label>' + p('البريد الإلكتروني', 'Email') + '<input id="ae" type="email" autocomplete="email" dir="ltr" required></label><label>' + p('كلمة المرور', 'Password') + '<input id="apw" type="password" autocomplete="' + (mode === 'in' ? 'current-password' : 'new-password') + '" minlength="8" dir="ltr" required></label>' +
+        '<button class="cta g" type="submit">' + (mode === 'in' ? p('دخول', 'Sign in') : p('إنشاء الحساب', 'Create account')) + '</button></form>' +
+        '<p class="am ' + (cls || '') + '" id="am" role="status">' + (msg || '') + '</p><button class="lnk" type="button" id="asw">' + (mode === 'in' ? p('معندكش حساب؟ إنشاء حساب', 'No account? Create one') : p('عندك حساب؟ تسجيل الدخول', 'Have an account? Sign in')) + '</button></div>';
+      document.getElementById('ax').onclick = function () { d.close(); };
+      document.getElementById('asw').onclick = function () { mode = mode === 'in' ? 'up' : 'in'; draw(); };
+      function say(m, c) { var e = document.getElementById('am'); e.textContent = m; e.className = 'am ' + (c || ''); }
+      function done(sb) { sb.rpc('site_is_admin').then(function (r) { if (r.data === true) location.href = '/admin'; else { d.close(); NV.userBadge(); } }); }
+      document.getElementById('ag').onclick = function () { sbClient().then(function (sb) { return sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + '/' } }); }).then(function (r) { if (r && r.error) say(p('تسجيل Google لسه مش متفعّل على الموقع.', 'Google sign-in is not enabled yet.'), 'err'); }).catch(function () { say(p('تعذّر الاتصال. جرّب تاني.', 'Could not connect. Try again.'), 'err'); }); };
+      document.getElementById('af').onsubmit = function (e) {
+        e.preventDefault(); var em = document.getElementById('ae').value.trim(), pw = document.getElementById('apw').value; say(p('لحظة…', 'One moment…'));
+        sbClient().then(function (sb) {
+          if (mode === 'in') return sb.auth.signInWithPassword({ email: em, password: pw }).then(function (r) { if (r.error) return say(p('البريد أو كلمة المرور غلط.', 'Wrong email or password.'), 'err'); done(sb); });
+          return sb.auth.signUp({ email: em, password: pw, options: { emailRedirectTo: location.origin + '/' } }).then(function (r) { if (r.error) return say(r.error.message, 'err'); if (r.data.session) return done(sb); say(p('اتبعتلك رسالة تأكيد على بريدك. اضغط الرابط وبعدها سجّل دخول.', 'We sent a confirmation email. Open the link, then sign in.'), 'ok'); });
+        }).catch(function () { say(p('تعذّر الاتصال. جرّب تاني.', 'Could not connect. Try again.'), 'err'); });
+      };
+    }
+    draw(); d.showModal();
+  };
+  NV.userBadge = function () {
+    var b = document.getElementById('loginbtn'); if (!b) return;
+    sbClient().then(function (sb) { return sb.auth.getSession(); }).then(function (r) {
+      var u = r.data && r.data.session && r.data.session.user; if (!u) return;
+      b.textContent = NV.pick('خروج', 'Sign out'); b.title = u.email || ''; b.onclick = function () { sbClient().then(function (sb) { return sb.auth.signOut(); }).then(function () { NV.render(); }); };
+    }).catch(function () {});
   };
   NV.boot = function () {
     document.documentElement.lang = lang; document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
