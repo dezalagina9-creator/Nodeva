@@ -44,7 +44,7 @@
   };
   NV.seed = function (s) { var n = 0; for (var i = 0; i < s.length; i++) n += s.charCodeAt(i); return n; };
   NV.autoShot = function (u) { return 'https://image.thum.io/get/width/1100/crop/700/noanimate/' + u; };
-  NV.shot = function (a) { var ac = NV.safeColor(a.accent); return '<div class="shot">' + (NV.safeUrl(a.cover_url) ? '<img src="' + esc(a.cover_url) + '" alt="' + esc(a.name) + '" loading="lazy" decoding="async">' : NV.safeUrl(a.url) ? '<img src="' + esc(NV.autoShot(a.url)) + '" alt="' + esc(a.name) + '" loading="lazy" decoding="async" onerror="this.outerHTML=window.NV.mock(\'' + ac + '\',' + NV.seed(a.raw || a.name) + ')">' : NV.mock(ac, NV.seed(a.raw || a.name))) + '</div>'; };
+  NV.shot = function (a) { var ac = NV.safeColor(a.accent); return '<div class="shot">' + (NV.safeUrl(a.cover_url) ? '<img src="' + esc(a.cover_url) + '" alt="' + esc(a.name) + '" loading="lazy" decoding="async">' : NV.mock(ac, NV.seed(a.raw || a.name))) + '</div>'; };
 
   /* ---------- الهيدر والفوتر ---------- */
   var PATHS = { home: '/', about: '/about', solutions: '/solutions', work: '/work', blog: '/blog', careers: '/careers', contact: '/contact' };

@@ -4,7 +4,7 @@
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var $ = function (id) { return document.getElementById(id); };
   if (!cfg.url || !cfg.anonKey || !window.supabase) {
-    root.innerHTML = '<div class="login"><h1><img src="/n-mark.png" alt="">إدارة Nodeva</h1><div class="note">لوحة الإدارة لسه مش متوصّلة بقاعدة البيانات. بعد ربط مشروع Supabase في ملف config.js هتشتغل.</div></div>';
+    root.innerHTML = '<div class="login"><h1><img src="/assets/logo-dark.png" alt="Nodeva" style="height:30px;width:auto"> <span>الإدارة</span></h1><div class="note">لوحة الإدارة لسه مش متوصّلة بقاعدة البيانات. بعد ربط مشروع Supabase في ملف config.js هتشتغل.</div></div>';
     return;
   }
   var sb = window.supabase.createClient(cfg.url, cfg.anonKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
@@ -43,7 +43,7 @@
   }
 
   function panel() {
-    root.innerHTML = '<div class="bar2"><div class="brand"><img src="/n-mark.png" alt="" width="34" height="34">NODEVA</div><div><span class="msg" dir="ltr">' + esc(state.email) + '</span> <a class="btn sm" href="/" target="_blank">الموقع</a> <button class="btn sm" id="out">خروج</button></div></div>' +
+    root.innerHTML = '<div class="bar2"><a class="brand" href="/admin" aria-label="Nodeva"><img src="/assets/logo-dark.png" alt="Nodeva" width="120" height="30"></a><div class="who"><span class="msg" dir="ltr">' + esc(state.email) + '</span><span class="acts"><a class="btn sm" href="/" target="_blank">الموقع</a> <button class="btn sm" id="out">خروج</button></span></div></div>' +
       '<div class="tabs" role="tablist"><button role="tab" data-t="leads">الطلبات</button><button role="tab" data-t="apps">الأنظمة والبطاقات</button><button role="tab" data-t="posts">المقالات</button><button role="tab" data-t="jobs">الوظائف</button><button role="tab" data-t="co">بيانات الشركة</button></div><div id="view"></div><dialog id="dlg"></dialog>';
     $('out').onclick = function () { sb.auth.signOut().then(function () { loginView(); }); };
     root.querySelectorAll('.tabs button').forEach(function (b) { b.onclick = function () { state.tab = b.dataset.t; show(); }; });
@@ -58,7 +58,7 @@
   var SOC = [['facebook', 'Facebook'], ['instagram', 'Instagram'], ['linkedin', 'LinkedIn'], ['tiktok', 'TikTok'], ['youtube', 'YouTube'], ['x', 'X']];
   function companyView() {
     var s = state.settings, so = s.socials || {};
-    $('view').innerHTML = '<form class="form" id="cf">' + F.map(function (f) { return '<label>' + f[1] + '<input id="c_' + f[0] + '" value="' + esc(s[f[0]]) + '"></label>'; }).join('') +
+    $('view').innerHTML = '<form class="form" id="cf">' + F.map(function (f) { return '<label>' + f[1] + '<input id="c_' + f[0] + '"' + (/^(google_client_id|phone|whatsapp|email|commercial_register|tax_id)$/.test(f[0]) ? ' dir="ltr"' : '') + ' value="' + esc(s[f[0]]) + '"></label>'; }).join('') +
       '<label class="full">نبذة عن الشركة<textarea id="c_about">' + esc(s.about) + '</textarea></label>' +
       '<div class="full" style="color:var(--mute)">روابط السوشيال (اتركه فاضي لو مفيش)</div>' + SOC.map(function (f) { return '<label>' + f[1] + '<input id="s_' + f[0] + '" dir="ltr" placeholder="https://" value="' + esc(so[f[0]]) + '"></label>'; }).join('') +
       '<div class="full"><button class="btn main" type="submit">حفظ ونشر</button> <span class="msg" id="cm"></span></div></form>';
@@ -68,6 +68,9 @@
       F.forEach(function (f) { row[f[0]] = $('c_' + f[0]).value.trim(); });
       SOC.forEach(function (f) { var v = $('s_' + f[0]).value.trim(); if (v) row.socials[f[0]] = v; });
       row.whatsapp = row.whatsapp.replace(/\D/g, '');
+      var gm = String(row.google_client_id || '').match(/\d{6,}-[a-z0-9]+\.apps\.googleusercontent\.com/i);
+      if (row.google_client_id && !gm) return say('cm', 'الـ Client ID شكله غلط. لازم يبقى زي 123456-abcdef.apps.googleusercontent.com، انسخه من Google Cloud نسخ مش كتابة.', 'err');
+      row.google_client_id = gm ? gm[0] : null;
       sb.from('site_settings').upsert(row).select().then(function (r) { if (r.error || !r.data || !r.data.length) say('cm', 'ما اتحفظش: ' + (r.error ? r.error.message : 'الصلاحية رفضت'), 'err'); else { state.settings = r.data[0]; say('cm', 'اتحفظ واتنشر.', 'ok'); } });
     };
   }
