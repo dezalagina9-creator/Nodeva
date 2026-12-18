@@ -158,6 +158,13 @@
       var out = function () { sbClient().then(function (sb) { return sb.auth.signOut(); }).then(function () { NV.render(); }); }; b.textContent = NV.pick('خروج', 'Sign out'); b.title = u.email || ''; b.onclick = out; if (mb) { mb.textContent = NV.pick('خروج', 'Sign out'); mb.onclick = out; }
     }).catch(function () {});
   };
+
+  /* أي نافذة: الضغط برا حدودها (على الخلفية) يقفلها، والقائمة الجانبية تتقفل بالضغط برا */
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    if (t && t.tagName === 'DIALOG' && t.open) { var r = t.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) t.close(); return; }
+    var m = document.getElementById('mnav'); if (m && m.classList.contains('open') && !m.contains(t) && !(t.closest && t.closest('#burger'))) { m.classList.remove('open'); var b = document.getElementById('burger'); if (b) b.setAttribute('aria-expanded', 'false'); }
+  });
   NV.boot = function () {
     document.documentElement.lang = lang; document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
     NV.load().catch(function () {}).then(function () { NV.render(); });

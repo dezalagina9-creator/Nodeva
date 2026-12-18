@@ -193,6 +193,7 @@
     });
   }
 
+  document.addEventListener('click', function (e) { var t = e.target; if (t && t.tagName === 'DIALOG' && t.open) { var r = t.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) t.close(); } });
   sb.auth.onAuthStateChange(function (ev) { if (ev === 'SIGNED_IN' && !state.email) boot(); });
   boot();
 })();
