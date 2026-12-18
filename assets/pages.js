@@ -9,7 +9,7 @@
   }
   function openApp(i, list) {
     var raw = list[i]; if (!raw) return; var a = NV.app(raw), d = document.getElementById('dlg'), ac = NV.safeColor(a.accent), link = NV.safeUrl(a.url);
-    d.innerHTML = '<button class="x" aria-label="Close" id="dx">×</button><div style="--ac:' + ac + '">' + NV.shot(a) + '</div><div class="dbody"><h3 class="en" style="font-size:24px">' + esc(a.name) + '</h3><span class="ind" style="color:' + ac + ';font-weight:500">' + esc(a.industry) + '</span><p style="color:var(--ink2)">' + esc(a.description) + '</p><div class="row"><a class="cta g" href="/contact?sys=' + encodeURIComponent(raw.name) + '">' + T('order') + '</a>' + (link && a.status === 'available' ? '<a class="cta line" target="_blank" rel="noopener" href="' + esc(link) + '">' + T('try') + '</a>' : '') + '</div></div>';
+    d.innerHTML = '<button class="x" aria-label="Close" id="dx">×</button><div style="--ac:' + ac + '">' + NV.shot(a) + '</div><div class="dbody"><h3 class="en" style="font-size:24px">' + esc(a.name) + '</h3><span class="ind" style="color:' + ac + ';font-weight:500">' + esc(a.industry) + '</span><p style="color:var(--ink2)">' + esc(a.description) + '</p><div class="row"><a class="cta g" href="/contact?sys=' + encodeURIComponent(raw.name) + '">' + T('order') + '</a>' + (link ? '<a class="cta line" target="_blank" rel="noopener" href="' + esc(link) + '">' + T('try') + '</a>' : '') + '</div></div>';
     if (d.showModal) d.showModal(); else d.setAttribute('open', '');
     document.getElementById('dx').onclick = function () { d.close ? d.close() : d.removeAttribute('open'); };
   }

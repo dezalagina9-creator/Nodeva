@@ -21,6 +21,12 @@
     $('lf').onsubmit = function (e) { e.preventDefault(); say('lm', 'جاري الدخول…'); sb.auth.signInWithPassword({ email: $('em').value.trim(), password: $('pw').value }).then(function (r) { if (r.error) say('lm', 'بيانات الدخول غلط أو الحساب مش مفعّل.', 'err'); else boot(); }); };
     $('su').onclick = function () { var em = $('em').value.trim(), pw = $('pw').value; if (!em || pw.length < 8) return say('lm', 'اكتب البريد وكلمة مرور 8 حروف على الأقل.', 'err'); sb.auth.signUp({ email: em, password: pw }).then(function (r) { if (r.error) say('lm', 'تعذّر إنشاء الحساب: ' + r.error.message, 'err'); else say('lm', r.data.session ? 'اتعمل الحساب.' : 'اتبعتلك رسالة تأكيد على البريد. أكّد الحساب وبعدها ادخل.', 'ok'); if (r.data && r.data.session) boot(); }); };
     $('gg').onclick = function () { sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + '/admin' } }).then(function (r) { if (r.error) say('lm', 'تعذّر الدخول بجوجل: ' + r.error.message, 'err'); }); };
+    sb.from('site_settings').select('google_client_id').eq('id', 1).maybeSingle().then(function (r) {
+      var cid = r.data && r.data.google_client_id; if (!cid) return;
+      var box = document.createElement('div'); $('gg').replaceWith(box);
+      function go() { window.google.accounts.id.initialize({ client_id: cid, callback: function (x) { sb.auth.signInWithIdToken({ provider: 'google', token: x.credential }).then(function (y) { if (y.error) say('lm', 'تعذّر الدخول بجوجل.', 'err'); else boot(); }); } }); window.google.accounts.id.renderButton(box, { theme: 'filled_black', size: 'large', text: 'continue_with', shape: 'pill', width: 300 }); }
+      if (window.google && window.google.accounts) return go(); var sc = document.createElement('script'); sc.src = 'https://accounts.google.com/gsi/client'; sc.onload = go; document.head.appendChild(sc);
+    });
   }
 
   function boot() {
@@ -48,7 +54,7 @@
     if (state.tab === 'co') companyView(); else if (state.tab === 'leads') leadsView(); else if (state.tab === 'posts' || state.tab === 'jobs') genView(state.tab); else appsView();
   }
 
-  var F = [['company_name', 'اسم الشركة'], ['tagline', 'العنوان الرئيسي للموقع'], ['phone', 'الهاتف'], ['whatsapp', 'رقم واتساب بالصيغة الدولية (مثال 201033316070)'], ['email', 'البريد الإلكتروني'], ['address', 'العنوان'], ['commercial_register', 'السجل التجاري'], ['tax_id', 'الرقم الضريبي']];
+  var F = [['google_client_id', 'Google Client ID (يخلّي تسجيل جوجل من غير ما يظهر رابط المشروع)'], ['company_name', 'اسم الشركة'], ['tagline', 'العنوان الرئيسي للموقع'], ['phone', 'الهاتف'], ['whatsapp', 'رقم واتساب بالصيغة الدولية (مثال 201033316070)'], ['email', 'البريد الإلكتروني'], ['address', 'العنوان'], ['commercial_register', 'السجل التجاري'], ['tax_id', 'الرقم الضريبي']];
   var SOC = [['facebook', 'Facebook'], ['instagram', 'Instagram'], ['linkedin', 'LinkedIn'], ['tiktok', 'TikTok'], ['youtube', 'YouTube'], ['x', 'X']];
   function companyView() {
     var s = state.settings, so = s.socials || {};
@@ -90,9 +96,10 @@
       '<label>اللون<input id="a_accent" type="color" value="' + esc(a.accent || '#3fd8e8') + '"></label>' +
       '<label>الترتيب (الأصغر أولاً)<input id="a_sort" type="number" value="' + esc(a.sort_order) + '"></label>' +
       '<label class="full">وسوم مفصولة بفاصلة<input id="a_tags" value="' + esc((a.tags || []).join('، ')) + '"></label>' +
-      '<div class="full"><img class="thumb" id="th" alt="" ' + (a.cover_url ? 'src="' + esc(a.cover_url) + '"' : 'hidden') + '><label>صورة الغلاف (اختياري، تصميم Presentation من Moda مثلاً)<input id="a_file" type="file" accept="image/png,image/jpeg,image/webp"></label></div>' +
+      '<div class="full"><img class="thumb" id="th" alt="" ' + (a.cover_url ? 'src="' + esc(a.cover_url) + '"' : 'hidden') + '><label>صورة الغلاف (اختياري). لو سبتها فاضية هيتصوّر الموقع تلقائياً من رابط الفتح<input id="a_file" type="file" accept="image/png,image/jpeg,image/webp"></label><button class="btn sm" type="button" id="a_snap">صوّر من رابط الفتح</button></div>' +
       '<label class="chk full"><input type="checkbox" id="a_pub"' + (a.published ? ' checked' : '') + '> منشور على الموقع</label>' +
       '<div class="full bar2"><div><button class="btn main" type="submit">حفظ</button> <button class="btn" type="button" id="cl">إلغاء</button></div>' + (isNew ? '' : '<button class="btn danger sm" type="button" id="del">حذف</button>') + '</div><div class="full msg" id="am"></div></form>';
+    $('a_snap').onclick = function () { var u = $('a_url').value.trim(); if (!/^https?:\/\//i.test(u)) return say('am', 'اكتب رابط الفتح الأول.', 'err'); cover = 'https://image.thum.io/get/width/1100/crop/700/noanimate/' + u; $('th').src = cover; $('th').hidden = false; say('am', 'اتصوّرت من الرابط. اضغط حفظ. لو النظام بيطلب تسجيل دخول هتظهر صفحة الدخول بس، ارفع صورة بدالها.', 'ok'); };
     $('a_kind').value = a.kind; $('a_status').value = a.status;
     var cover = a.cover_url || '';
     $('a_file').onchange = function () {

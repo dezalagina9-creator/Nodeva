@@ -43,7 +43,8 @@
     return '<div class="win" style="--ac:' + ac + '"><div class="bar"><i></i><i></i><i></i></div><div class="body"><div class="side"><i></i><i></i><i></i><i></i></div><div class="main"><div class="kp"><b></b><b></b><b></b></div><div class="bars">' + bars + '</div><div class="rows"><i></i><i></i><i></i></div></div></div></div>';
   };
   NV.seed = function (s) { var n = 0; for (var i = 0; i < s.length; i++) n += s.charCodeAt(i); return n; };
-  NV.shot = function (a) { var ac = NV.safeColor(a.accent); return '<div class="shot">' + (NV.safeUrl(a.cover_url) ? '<img src="' + esc(a.cover_url) + '" alt="' + esc(a.name) + '" loading="lazy" decoding="async">' : NV.mock(ac, NV.seed(a.raw || a.name))) + '</div>'; };
+  NV.autoShot = function (u) { return 'https://image.thum.io/get/width/1100/crop/700/noanimate/' + u; };
+  NV.shot = function (a) { var ac = NV.safeColor(a.accent); return '<div class="shot">' + (NV.safeUrl(a.cover_url) ? '<img src="' + esc(a.cover_url) + '" alt="' + esc(a.name) + '" loading="lazy" decoding="async">' : NV.safeUrl(a.url) ? '<img src="' + esc(NV.autoShot(a.url)) + '" alt="' + esc(a.name) + '" loading="lazy" decoding="async" onerror="this.outerHTML=window.NV.mock(\'' + ac + '\',' + NV.seed(a.raw || a.name) + ')">' : NV.mock(ac, NV.seed(a.raw || a.name))) + '</div>'; };
 
   /* ---------- الهيدر والفوتر ---------- */
   var PATHS = { home: '/', about: '/about', solutions: '/solutions', work: '/work', blog: '/blog', careers: '/careers', contact: '/contact' };
@@ -116,14 +117,16 @@
     var p = NV.pick, mode = 'in';
     function draw(msg, cls) {
       d.innerHTML = '<div class="auth"><button class="x" type="button" id="ax" aria-label="Close">×</button><h2>' + (mode === 'in' ? p('تسجيل الدخول', 'Sign in') : p('إنشاء حساب', 'Create account')) + '</h2>' +
-        '<button type="button" class="gbtn" id="ag"><svg viewBox="0 0 48 48" width="20" height="20"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.5-4.1 7-10.2 7-17.6z"/><path fill="#FBBC05" d="M10.5 28.7a14.5 14.5 0 010-9.4l-7.9-6.1a24 24 0 000 21.6l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>' + p('المتابعة باستخدام Google', 'Continue with Google') + '</button>' +
+        (NV.S && NV.S.google_client_id ? '<div id="gis" class="gis"></div>' : '') + '<button type="button" class="gbtn" id="ag"' + (NV.S && NV.S.google_client_id ? ' hidden' : '') + '><svg viewBox="0 0 48 48" width="20" height="20"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.5-4.1 7-10.2 7-17.6z"/><path fill="#FBBC05" d="M10.5 28.7a14.5 14.5 0 010-9.4l-7.9-6.1a24 24 0 000 21.6l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>' + p('المتابعة باستخدام Google', 'Continue with Google') + '</button>' +
         '<div class="or"><span>' + p('أو بالبريد الإلكتروني', 'or with email') + '</span></div>' +
         '<form id="af"><label>' + p('البريد الإلكتروني', 'Email') + '<input id="ae" type="email" autocomplete="email" dir="ltr" required></label><label>' + p('كلمة المرور', 'Password') + '<input id="apw" type="password" autocomplete="' + (mode === 'in' ? 'current-password' : 'new-password') + '" minlength="8" dir="ltr" required></label>' +
         '<button class="cta g" type="submit">' + (mode === 'in' ? p('دخول', 'Sign in') : p('إنشاء الحساب', 'Create account')) + '</button></form>' +
         '<p class="am ' + (cls || '') + '" id="am" role="status">' + (msg || '') + '</p><button class="lnk" type="button" id="asw">' + (mode === 'in' ? p('معندكش حساب؟ إنشاء حساب', 'No account? Create one') : p('عندك حساب؟ تسجيل الدخول', 'Have an account? Sign in')) + '</button></div>';
       document.getElementById('ax').onclick = function () { d.close(); };
+      if (NV.S && NV.S.google_client_id && document.getElementById('gis')) NV.gis(document.getElementById('gis'), function (sb) { done0(sb); });
       document.getElementById('asw').onclick = function () { mode = mode === 'in' ? 'up' : 'in'; draw(); };
       function say(m, c) { var e = document.getElementById('am'); e.textContent = m; e.className = 'am ' + (c || ''); }
+      var done0 = function (sb) { done(sb); };
       function done(sb) { sb.rpc('site_is_admin').then(function (r) { if (r.data === true) location.href = '/admin'; else { d.close(); NV.userBadge(); } }); }
       document.getElementById('ag').onclick = function () { sbClient().then(function (sb) { return sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + '/' } }); }).then(function (r) { if (r && r.error) say(p('تسجيل Google لسه مش متفعّل على الموقع.', 'Google sign-in is not enabled yet.'), 'err'); }).catch(function () { say(p('تعذّر الاتصال. جرّب تاني.', 'Could not connect. Try again.'), 'err'); }); };
       document.getElementById('af').onsubmit = function (e) {
@@ -136,10 +139,22 @@
     }
     draw(); d.showModal();
   };
+  /* تسجيل جوجل بزر Google نفسه (من غير ما يظهر رابط المشروع): الـClient ID بيتحط في لوحة الإدارة */
+  NV.gis = function (box, ok) {
+    function go() {
+      sbClient().then(function (sb) {
+        window.google.accounts.id.initialize({ client_id: NV.S.google_client_id, callback: function (r) { sb.auth.signInWithIdToken({ provider: 'google', token: r.credential }).then(function (x) { if (!x.error) ok(sb); else { var m = document.getElementById('am'); if (m) { m.textContent = NV.pick('تعذّر الدخول بجوجل.', 'Google sign-in failed.'); m.className = 'am err'; } } }); } });
+        window.google.accounts.id.renderButton(box, { theme: 'filled_black', size: 'large', text: 'continue_with', shape: 'pill', width: Math.min(340, box.clientWidth || 340), locale: NV.lang() });
+      });
+    }
+    if (window.google && window.google.accounts) return go();
+    var sc = document.createElement('script'); sc.src = 'https://accounts.google.com/gsi/client'; sc.async = true; sc.onload = go; document.head.appendChild(sc);
+  };
   NV.userBadge = function () {
     var b = document.getElementById('loginbtn'), mb = document.getElementById('mlogin'); if (!b) return;
     sbClient().then(function (sb) { return sb.auth.getSession(); }).then(function (r) {
       var u = r.data && r.data.session && r.data.session.user; if (!u) return;
+      sbClient().then(function (sb) { return sb.rpc('site_is_admin'); }).then(function (x) { if (x.data !== true || document.getElementById('admlink')) return; var l = '<a class="lgbtn li" id="admlink" href="/admin">' + NV.pick('لوحة الإدارة', 'Admin panel') + '</a>'; b.insertAdjacentHTML('beforebegin', l); var mn = document.getElementById('mnav'); if (mn) mn.insertAdjacentHTML('afterbegin', '<a class="cta g" href="/admin">' + NV.pick('لوحة الإدارة', 'Admin panel') + '</a>'); });
       var out = function () { sbClient().then(function (sb) { return sb.auth.signOut(); }).then(function () { NV.render(); }); }; b.textContent = NV.pick('خروج', 'Sign out'); b.title = u.email || ''; b.onclick = out; if (mb) { mb.textContent = NV.pick('خروج', 'Sign out'); mb.onclick = out; }
     }).catch(function () {});
   };
