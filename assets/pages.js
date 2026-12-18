@@ -14,7 +14,7 @@
     document.getElementById('dx').onclick = function () { d.close ? d.close() : d.removeAttribute('open'); };
   }
   function bindApps(list) {
-    var g = document.getElementById('grid'); if (g) g.addEventListener('click', function (e) { var c = e.target.closest('.card'); if (c) openApp(+c.dataset.i, list); });
+    var g = document.getElementById('grid'); if (g) g.addEventListener('click', function (e) { var c = e.target.closest('.card'); if (c && list[+c.dataset.i]) location.href = '/systems/' + encodeURIComponent(list[+c.dataset.i].id); });
     var d = document.getElementById('dlg'); if (d) d.addEventListener('click', function (e) { if (e.target === d) d.close(); });
   }
   function ctaBand() { return '<section class="band"><div class="wrap"><h2 class="rv">' + P('عندك فكرة أو مشكلة في شغلك؟', 'Have an idea or a problem in your business?') + '</h2><p class="lead rv">' + P('احكيلنا عنها ونرجعلك بحل وتكلفة واضحة.', 'Tell us about it and we will come back with a clear solution and cost.') + '</p><div class="row rv"><a class="cta g" href="/contact">' + T('start') + '</a><a class="cta line" target="_blank" rel="noopener" href="' + esc(NV.wa('')) + '">' + T('whatsapp') + '</a></div></div></section>'; }
@@ -102,10 +102,10 @@
     return { html: NV.head([[T('careers')]], T('careers'), P('انضم لفريق بيبني برامج بتشتغل فعلاً.', 'Join a team that builds software that actually runs.')) + '<section class="sec"><div class="wrap">' + (jobs || '<p class="lead">' + P('مفيش وظائف مفتوحة دلوقتي. ابعتلنا سيرتك الذاتية على واتساب وهنتواصل معاك لما تتوفر فرصة.', 'No open roles right now. Send your CV on WhatsApp and we will reach out when something opens.') + '</p><div class="row" style="margin-top:16px"><a class="cta wa" target="_blank" rel="noopener" href="' + esc(NV.wa(P('أهلاً، دي سيرتي الذاتية', 'Hello, here is my CV'))) + '">' + T('whatsapp') + '</a></div>') + '</div></section>', meta: { title: { ar: 'الوظائف', en: 'Careers' } } };
   };
   /* ---------------- تواصل ---------------- */
-  R.contact = function () {
-    var q = new URLSearchParams(location.search), preSys = q.get('sys') || '', preSvc = q.get('svc') || '';
+  R.contact = function (opts) {
+    var q = new URLSearchParams(location.search), preSys = (opts && opts.sys) || q.get('sys') || '', preSvc = q.get('svc') || '';
     var opts = '<optgroup label="' + P('الخدمات', 'Services') + '">' + D.services.map(function (s) { var n = P(s.ar[0], s.en[0]); return '<option value="' + esc(n) + '"' + (s.s === preSvc ? ' selected' : '') + '>' + esc(n) + '</option>'; }).join('') + '</optgroup><optgroup label="' + P('الأنظمة الجاهزة', 'Ready systems') + '">' + NV.apps.filter(function (a) { return a.kind !== 'service'; }).map(function (a) { var x = NV.app(a); return '<option value="' + esc(a.name) + '"' + (a.name === preSys ? ' selected' : '') + '>' + esc(x.name + (x.industry ? ' — ' + x.industry : '')) + '</option>'; }).join('') + '</optgroup><option value="' + P('استشارة عامة', 'General consultation') + '">' + P('استشارة عامة', 'General consultation') + '</option>';
-    var S = NV.S, ph = S.phone || '01033316070'; var preTrial = q.get('trial') === '1';
+    var S = NV.S, ph = S.phone || '01033316070'; var preTrial = (opts && opts.trial) || q.get('trial') === '1';
     var f = '<form class="form" id="f" novalidate><div class="two2"><label>' + P('الاسم الكامل', 'Full name') + ' *<input id="f_name" autocomplete="name" required></label><label>' + P('البريد الإلكتروني', 'Email') + '<input id="f_email" type="email" dir="ltr" autocomplete="email"></label></div>' +
       '<div class="two2"><label>' + P('الموبايل / واتساب', 'Phone / WhatsApp') + ' *<input id="f_ph" type="tel" dir="ltr" inputmode="tel" autocomplete="tel" required></label><label>' + P('الدولة', 'Country') + '<select id="f_co">' + D.countries.map(function (c) { return '<option value="' + c[1] + '">' + P(c[0], c[1]) + '</option>'; }).join('') + '</select></label></div>' +
       '<div class="two2"><label>' + P('اسم الشركة', 'Company') + '<input id="f_company" autocomplete="organization"></label><label>' + P('عدد الموظفين', 'Employees') + '<select id="f_emp"><option>1 - 5</option><option>6 - 20</option><option>21 - 50</option><option>51 - 200</option><option>' + P('أكتر من 200', 'Over 200') + '</option></select></label></div>' +
@@ -118,7 +118,7 @@
       '<div class="err" id="f_err" role="alert"></div><button class="cta g" type="submit" style="justify-content:center">' + T('send') + '</button>' +
       '<div class="ok" id="ok"><b>' + T('sent') + '</b><a class="cta wa" id="wa" target="_blank" rel="noopener" style="justify-content:center">' + T('wa_send') + '</a></div></form>';
     var info = '<aside class="cinfo"><h3>' + P('بيانات التواصل', 'Contact details') + '</h3><dl><div><dt>' + T('whatsapp') + '</dt><dd><a class="en" dir="ltr" target="_blank" rel="noopener" href="' + esc(NV.wa('')) + '">' + esc(ph) + '</a></dd></div><div><dt>' + T('call') + '</dt><dd><a class="en" dir="ltr" href="tel:' + esc(ph.replace(/\s/g, '')) + '">' + esc(ph) + '</a></dd></div>' + (S.email ? '<div><dt>' + P('البريد', 'Email') + '</dt><dd class="en" dir="ltr">' + esc(S.email) + '</dd></div>' : '') + (S.address ? '<div><dt>' + P('العنوان', 'Address') + '</dt><dd>' + esc(S.address) + '</dd></div>' : '') + '</dl><h3 style="margin-top:26px">' + P('بعد ما تبعت', 'What happens next') + '</h3><ol class="proc small"><li><b>' + P('نتواصل معاك', 'We contact you') + '</b></li><li><b>' + P('استشارة مجانية', 'Free consultation') + '</b></li><li><b>' + P('عرض سعر واضح', 'A clear quote') + '</b></li></ol></aside>';
-    return { html: NV.head([[T('contact')]], T('contact'), P('احكيلنا عن مشروعك وهنرجعلك بسرعة.', 'Tell us about your project and we will get back to you quickly.')) + '<section class="sec"><div class="wrap cgrid"><div class="rv">' + f + '</div>' + info + '</div></section>', meta: { title: { ar: 'تواصل معنا', en: 'Contact' } },
+    var out = { html: NV.head([[T('contact')]], T('contact'), P('احكيلنا عن مشروعك وهنرجعلك بسرعة.', 'Tell us about your project and we will get back to you quickly.')) + '<section class="sec"><div class="wrap cgrid"><div class="rv">' + f + '</div>' + info + '</div></section>', meta: { title: { ar: 'تواصل معنا', en: 'Contact' } },
       after: function () {
         var form = document.getElementById('f'); if (!form) return; var $ = function (id) { return document.getElementById(id); };
         form.addEventListener('submit', function (e) {
@@ -139,7 +139,20 @@
           } else done();
         });
       } };
+    if (opts && opts.bare) out.html = f;
+    return out;
   };
+
+  /* ---------------- صفحة نظام ---------------- */
+  R.system = function () {
+    var id = decodeURIComponent((location.pathname.match(/\/systems\/([^/]+)/) || [])[1] || ''); var a = NV.apps.filter(function (x) { return String(x.id) === id; })[0];
+    if (!a) return { html: NV.head([[T('work'), '/work']], T('work'), '') + '<section class="sec"><div class="wrap"><p class="lead">' + T('none') + '</p><a class="cta g" href="/work">' + T('work') + '</a></div></section>' };
+    var link = NV.safeUrl(a.url), ac = NV.safeColor(a.accent);
+    var img = NV.safeUrl(a.cover_url) ? '<img class="sysimg" src="' + esc(a.cover_url) + '" alt="' + esc(a.name) + '">' : NV.mock(ac, NV.seed(a.raw || a.name));
+    var c = R.contact({ sys: a.raw || a.name, bare: true });
+    return { html: NV.head([[T('work'), '/work'], [a.name]], a.name, a.industry || '') + '<section class="sec"><div class="wrap sysgrid"><div class="rv"><div class="sysbox" style="--ac:' + ac + '">' + img + '</div><h2 style="margin-top:22px">' + esc(a.name) + '</h2>' + (a.industry ? '<p class="kick">' + esc(a.industry) + '</p>' : '') + '<p class="lead">' + esc(a.description || a.summary || '') + '</p>' + (link ? '<a class="cta line" target="_blank" rel="noopener" href="' + esc(link) + '">' + P('ادخل النظام', 'Open the system') + '</a>' : '') + '</div><div class="rv"><h3 style="margin-bottom:14px">' + P('ابعت بياناتك ونتواصل معاك', 'Send your details and we will contact you') + '</h3>' + c.html + '</div></div></section>', meta: { title: { ar: a.name, en: a.name } }, after: c.after };
+  };
+
   /* ---------------- قانوني ---------------- */
   function legal(title, ar, en) { var arr = NV.lang() === 'en' ? en : ar; return { html: NV.head([[title]], title, '') + '<section class="sec"><div class="wrap art">' + arr.map(function (x) { return '<h3>' + esc(x[0]) + '</h3><p>' + esc(x[1]) + '</p>'; }).join('') + '</div></section>', meta: { title: { ar: title, en: title } } }; }
   R.privacy = function () { return legal(T('privacy'), [['البيانات اللي بنجمعها', 'لما تملأ نموذج التواصل بنحفظ الاسم ووسيلة التواصل وتفاصيل طلبك فقط.'], ['استخدام البيانات', 'بنستخدمها للرد عليك وتجهيز عرض سعر. مش بنبيعها ومش بنشاركها مع أي طرف تاني غير مزودي الاستضافة اللازمين لتشغيل الموقع.'], ['الاحتفاظ والحذف', 'تقدر تطلب حذف بياناتك في أي وقت بالتواصل معانا على واتساب أو البريد.'], ['ملفات الارتباط', 'الموقع بيحفظ لغتك المفضلة في متصفحك فقط.']], [['Data we collect', 'When you fill the contact form we store only your name, contact details and request details.'], ['How we use it', 'To reply and prepare a quote. We do not sell your data or share it with anyone except the hosting providers needed to run the site.'], ['Retention and deletion', 'You can ask us to delete your data at any time via WhatsApp or email.'], ['Cookies', 'The site only stores your preferred language in your browser.']]); };

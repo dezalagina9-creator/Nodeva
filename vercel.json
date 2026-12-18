@@ -12,6 +12,10 @@
   {
    "source": "/blog/:s",
    "destination": "/post.html"
+  },
+  {
+   "source": "/systems/:s",
+   "destination": "/system.html"
   }
  ],
  "headers": [

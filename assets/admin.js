@@ -99,13 +99,13 @@
       '<label>اللون<input id="a_accent" type="color" value="' + esc(a.accent || '#3fd8e8') + '"></label>' +
       '<label>الترتيب (الأصغر أولاً)<input id="a_sort" type="number" value="' + esc(a.sort_order) + '"></label>' +
       '<label class="full">وسوم مفصولة بفاصلة<input id="a_tags" value="' + esc((a.tags || []).join('، ')) + '"></label>' +
-      '<div class="full"><div style="color:var(--mute);margin-bottom:6px">صور النظام (لحد 3 صور. الأولى هي صورة البطاقة)</div><div class="slots" id="slots"></div></div>' +
+      '<div class="full"><div style="color:var(--mute);margin-bottom:6px">صورة النظام (صورة واحدة بتظهر في البطاقة وفي صفحة النظام)</div><div class="slots" id="slots"></div></div>' +
       '<label class="chk full"><input type="checkbox" id="a_pub"' + (a.published ? ' checked' : '') + '> منشور على الموقع</label>' +
       '<div class="full bar2"><div><button class="btn main" type="submit">حفظ</button> <button class="btn" type="button" id="cl">إلغاء</button></div>' + (isNew ? '' : '<button class="btn danger sm" type="button" id="del">حذف</button>') + '</div><div class="full msg" id="am"></div></form>';
     $('a_kind').value = a.kind; $('a_status').value = a.status;
-    var imgs = ((a.gallery && a.gallery.length) ? a.gallery : (a.cover_url ? [a.cover_url] : [])).slice(0, 3);
+    var imgs = ((a.gallery && a.gallery.length) ? a.gallery : (a.cover_url ? [a.cover_url] : [])).slice(0, 1);
     function drawSlots() {
-      var box = $('slots'); box.innerHTML = [0, 1, 2].map(function (k) { return '<div class="slot"><div class="ph">' + (imgs[k] ? '<img src="' + esc(imgs[k]) + '" alt="">' : '<span>صورة ' + (k + 1) + '</span>') + '</div><input type="file" accept="image/png,image/jpeg,image/webp" data-k="' + k + '">' + (imgs[k] ? '<button class="btn sm" type="button" data-r="' + k + '">إزالة</button>' : '') + '</div>'; }).join('');
+      var box = $('slots'); box.innerHTML = [0].map(function (k) { return '<div class="slot"><div class="ph">' + (imgs[k] ? '<img src="' + esc(imgs[k]) + '" alt="">' : '<span>صورة ' + (k + 1) + '</span>') + '</div><input type="file" accept="image/png,image/jpeg,image/webp" data-k="' + k + '">' + (imgs[k] ? '<button class="btn sm" type="button" data-r="' + k + '">إزالة</button>' : '') + '</div>'; }).join('');
       box.querySelectorAll('input[type=file]').forEach(function (inp) { inp.onchange = function () {
         var f = inp.files[0], k = +inp.dataset.k; if (!f) return;
         if (f.size > 4 * 1024 * 1024) return say('am', 'الصورة أكبر من 4 ميجا.', 'err');
@@ -126,7 +126,7 @@
     };
     $('af').onsubmit = function (e) {
       e.preventDefault(); say('am', 'جاري الحفظ…');
-      var row = { en: { name: $('e_name').value.trim(), industry: $('e_ind').value.trim(), summary: $('e_sum').value.trim(), description: $('e_desc').value.trim() }, name: $('a_name').value.trim(), kind: $('a_kind').value, status: $('a_status').value, summary: $('a_summary').value.trim(), description: $('a_desc').value.trim(), url: $('a_url').value.trim(), cover_url: imgs[0] || '', gallery: imgs.filter(Boolean).slice(0, 3), accent: $('a_accent').value, sort_order: parseInt($('a_sort').value, 10) || 100, published: $('a_pub').checked, tags: $('a_tags').value.split(/[,،]/).map(function (t) { return t.trim(); }).filter(Boolean), updated_at: new Date().toISOString() };
+      var row = { en: { name: $('e_name').value.trim(), industry: $('e_ind').value.trim(), summary: $('e_sum').value.trim(), description: $('e_desc').value.trim() }, name: $('a_name').value.trim(), kind: $('a_kind').value, status: $('a_status').value, summary: $('a_summary').value.trim(), description: $('a_desc').value.trim(), url: $('a_url').value.trim(), cover_url: imgs[0] || '', gallery: imgs.filter(Boolean).slice(0, 1), accent: $('a_accent').value, sort_order: parseInt($('a_sort').value, 10) || 100, published: $('a_pub').checked, tags: $('a_tags').value.split(/[,،]/).map(function (t) { return t.trim(); }).filter(Boolean), updated_at: new Date().toISOString() };
       if (row.url && !/^https?:\/\//i.test(row.url)) return say('am', 'الرابط لازم يبدأ بـ https://', 'err');
       var q = isNew ? sb.from('site_apps').insert(row).select() : sb.from('site_apps').update(row).eq('id', a.id).select();
       q.then(function (r) {

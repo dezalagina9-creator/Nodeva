@@ -94,7 +94,7 @@
     document.getElementById('app').innerHTML = out.html || '';
     document.getElementById('hdr').innerHTML = header(); document.getElementById('ftr').innerHTML = footer();
     setMeta(out.meta);
-    document.getElementById('loginbtn').onclick = NV.openLogin; document.getElementById('mlogin').onclick = function () { document.getElementById('mnav').classList.remove('open'); NV.openLogin(); }; try { if (localStorage.getItem('sb-' + (cfg.url || '').split('//')[1].split('.')[0] + '-auth-token')) NV.userBadge(); } catch (e) {}
+    document.getElementById('loginbtn').onclick = NV.openLogin; document.getElementById('mlogin').onclick = function () { document.getElementById('mnav').classList.remove('open'); NV.openLogin(); }; try { if (/[?#&](code|access_token)=/.test(location.search + location.hash) || localStorage.getItem('sb-' + (cfg.url || '').split('//')[1].split('.')[0] + '-auth-token')) NV.userBadge(); } catch (e) {}
     document.getElementById('lgbtn').onclick = function () { lang = lang === 'ar' ? 'en' : 'ar'; try { localStorage.setItem('nv_lang', lang); } catch (e) {} NV.render(); window.scrollTo(0, 0); };
     var b = document.getElementById('burger'), m = document.getElementById('mnav'); b.onclick = function () { var o = m.classList.toggle('open'); b.setAttribute('aria-expanded', o); };
     if (out.after) out.after();
@@ -155,7 +155,7 @@
     sbClient().then(function (sb) { return sb.auth.getSession(); }).then(function (r) {
       var u = r.data && r.data.session && r.data.session.user; if (!u) return;
       sbClient().then(function (sb) { return sb.rpc('site_is_admin'); }).then(function (x) { if (x.data !== true || document.getElementById('admlink')) return; var l = '<a class="lgbtn li" id="admlink" href="/admin">' + NV.pick('لوحة الإدارة', 'Admin panel') + '</a>'; b.insertAdjacentHTML('beforebegin', l); var mn = document.getElementById('mnav'); if (mn) mn.insertAdjacentHTML('afterbegin', '<a class="cta g" href="/admin">' + NV.pick('لوحة الإدارة', 'Admin panel') + '</a>'); });
-      var out = function () { sbClient().then(function (sb) { return sb.auth.signOut(); }).then(function () { NV.render(); }); }; b.textContent = NV.pick('خروج', 'Sign out'); b.title = u.email || ''; b.onclick = out; if (mb) { mb.textContent = NV.pick('خروج', 'Sign out'); mb.onclick = out; }
+      var out = function () { sbClient().then(function (sb) { return sb.auth.signOut(); }).then(function () { NV.render(); }); }; b.textContent = NV.pick('خروج', 'Sign out'); b.title = u.email || ''; if (!document.getElementById('whoami')) b.insertAdjacentHTML('beforebegin', '<span class="whoami" id="whoami" dir="ltr">' + String(u.email || '').replace(/[<>&"]/g, '') + '</span>'); if (/[?#&](code|access_token)=/.test(location.search + location.hash)) history.replaceState(null, '', location.pathname); b.onclick = out; if (mb) { mb.textContent = NV.pick('خروج', 'Sign out'); mb.onclick = out; }
     }).catch(function () {});
   };
 
