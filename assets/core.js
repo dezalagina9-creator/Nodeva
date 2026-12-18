@@ -56,7 +56,7 @@
     var links = '<li><a href="/"' + act('/') + '>' + NV.t('home') + '</a></li><li><a href="/about"' + act('/about') + '>' + NV.t('about') + '</a></li>' +
       '<li class="hasdd"><a href="/services"' + act('/services') + '>' + NV.t('services') + ' <small>▾</small></a><div class="dd">' + dd + '</div></li>' +
       '<li><a href="/solutions"' + act('/solutions') + '>' + NV.t('solutions') + '</a></li><li><a href="/work"' + act('/work') + '>' + NV.t('work') + '</a></li><li><a href="/blog"' + act('/blog') + '>' + NV.t('blog') + '</a></li><li><a href="/contact"' + act('/contact') + '>' + NV.t('contact') + '</a></li>';
-    return '<header class="nav"><div class="wrap"><a href="/" aria-label="Nodeva" class="lg"><img src="/assets/logo-dark.png" alt="Nodeva" width="120" height="30"></a><ul class="menu">' + links + '</ul><div class="nr"><button class="lgbtn li" id="loginbtn" type="button">'+NV.pick('تسجيل الدخول','Sign in')+'</button><button class="lgbtn" id="lgbtn" type="button">' + NV.t('lang') + '</button><a class="wab" href="' + esc(NV.wa('')) + '" target="_blank" rel="noopener" aria-label="WhatsApp">' + WA_SVG + '</a><a class="cta g hide-s" href="/contact">' + NV.t('start') + '</a><button class="burger" id="burger" type="button" aria-label="Menu" aria-expanded="false"><span></span><span></span><span></span></button></div></div><div class="mnav" id="mnav"><ul>' + links.replace(/<div class="dd">[\s\S]*?<\/div>/, '').replace(/ <small>▾<\/small>/, '') + '</ul><a class="cta g" href="/contact">' + NV.t('start') + '</a></div></header>';
+    return '<header class="nav"><div class="wrap"><a href="/" aria-label="Nodeva" class="lg"><img src="/assets/logo-dark.png" alt="Nodeva" width="120" height="30"></a><ul class="menu">' + links + '</ul><div class="nr"><button class="lgbtn li" id="loginbtn" type="button">'+NV.pick('تسجيل الدخول','Sign in')+'</button><button class="lgbtn" id="lgbtn" type="button">' + NV.t('lang') + '</button><a class="wab" href="' + esc(NV.wa('')) + '" target="_blank" rel="noopener" aria-label="WhatsApp">' + WA_SVG + '</a><a class="cta g hide-s" href="/contact">' + NV.t('start') + '</a><button class="burger" id="burger" type="button" aria-label="Menu" aria-expanded="false"><span></span><span></span><span></span></button></div></div><div class="mnav" id="mnav"><ul>' + links.replace(/<div class="dd">[\s\S]*?<\/div>/, '').replace(/ <small>▾<\/small>/, '') + '</ul><button class="cta line" id="mlogin" type="button">' + NV.pick('تسجيل الدخول', 'Sign in') + '</button><a class="cta g" href="/contact">' + NV.t('start') + '</a></div></header>';
   }
   function footer() {
     var S = NV.S, ph = S.phone || '01033316070';
@@ -93,7 +93,7 @@
     document.getElementById('app').innerHTML = out.html || '';
     document.getElementById('hdr').innerHTML = header(); document.getElementById('ftr').innerHTML = footer();
     setMeta(out.meta);
-    document.getElementById('loginbtn').onclick = NV.openLogin; try { if (localStorage.getItem('sb-' + (cfg.url || '').split('//')[1].split('.')[0] + '-auth-token')) NV.userBadge(); } catch (e) {}
+    document.getElementById('loginbtn').onclick = NV.openLogin; document.getElementById('mlogin').onclick = function () { document.getElementById('mnav').classList.remove('open'); NV.openLogin(); }; try { if (localStorage.getItem('sb-' + (cfg.url || '').split('//')[1].split('.')[0] + '-auth-token')) NV.userBadge(); } catch (e) {}
     document.getElementById('lgbtn').onclick = function () { lang = lang === 'ar' ? 'en' : 'ar'; try { localStorage.setItem('nv_lang', lang); } catch (e) {} NV.render(); window.scrollTo(0, 0); };
     var b = document.getElementById('burger'), m = document.getElementById('mnav'); b.onclick = function () { var o = m.classList.toggle('open'); b.setAttribute('aria-expanded', o); };
     if (out.after) out.after();
@@ -137,10 +137,10 @@
     draw(); d.showModal();
   };
   NV.userBadge = function () {
-    var b = document.getElementById('loginbtn'); if (!b) return;
+    var b = document.getElementById('loginbtn'), mb = document.getElementById('mlogin'); if (!b) return;
     sbClient().then(function (sb) { return sb.auth.getSession(); }).then(function (r) {
       var u = r.data && r.data.session && r.data.session.user; if (!u) return;
-      b.textContent = NV.pick('خروج', 'Sign out'); b.title = u.email || ''; b.onclick = function () { sbClient().then(function (sb) { return sb.auth.signOut(); }).then(function () { NV.render(); }); };
+      var out = function () { sbClient().then(function (sb) { return sb.auth.signOut(); }).then(function () { NV.render(); }); }; b.textContent = NV.pick('خروج', 'Sign out'); b.title = u.email || ''; b.onclick = out; if (mb) { mb.textContent = NV.pick('خروج', 'Sign out'); mb.onclick = out; }
     }).catch(function () {});
   };
   NV.boot = function () {
