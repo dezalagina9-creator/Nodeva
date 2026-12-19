@@ -1,6 +1,42 @@
 {
- "cleanUrls": true,
+ "cleanUrls": false,
  "rewrites": [
+  {
+   "source": "/about",
+   "destination": "/about.html"
+  },
+  {
+   "source": "/blog",
+   "destination": "/blog.html"
+  },
+  {
+   "source": "/careers",
+   "destination": "/careers.html"
+  },
+  {
+   "source": "/contact",
+   "destination": "/contact.html"
+  },
+  {
+   "source": "/privacy",
+   "destination": "/privacy.html"
+  },
+  {
+   "source": "/services",
+   "destination": "/services.html"
+  },
+  {
+   "source": "/solutions",
+   "destination": "/solutions.html"
+  },
+  {
+   "source": "/terms",
+   "destination": "/terms.html"
+  },
+  {
+   "source": "/work",
+   "destination": "/work.html"
+  },
   {
    "source": "/admin",
    "destination": "/admin.html"
